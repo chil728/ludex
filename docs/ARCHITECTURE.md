@@ -1,6 +1,6 @@
 # Ludex Architecture
 
-![System Architecture](architecture.svg)
+![System Architecture](architecture.png)
 
 ## System Topology
 
