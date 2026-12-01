@@ -1,0 +1,29 @@
+{
+  "id": "minecraft-deck-ls1g",
+  "name": "Minecraft Deck",
+  "createdAt": "2026-12-01T13:13:26.350Z",
+  "updatedAt": "2026-12-01T13:42:48.463Z",
+  "deviceId": "iphone-14-pro",
+  "device": {
+    "id": "iphone-14-pro",
+    "brand": "Apple",
+    "model": "iPhone 14 Pro",
+    "category": "phone",
+    "widthPx": 1179,
+    "heightPx": 2556,
+    "logicalWidth": 393,
+    "logicalHeight": 852,
+    "dpr": 3,
+    "cornerRadius": 55,
+    "camera": "dynamic-island",
+    "year": 2022,
+    "aspectLabel": "19.5:9"
+  },
+  "orientation": "landscape",
+  "canvasBackground": "#F2F3F5",
+  "accentColor": "#EDEDED",
+  "gridSnap": true,
+  "safeAreaVisible": true,
+  "roomCode": "SQAX",
+  "widgets": []
+}

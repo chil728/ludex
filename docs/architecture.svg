@@ -1,0 +1,301 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 820" width="1440" height="820">
+  <defs>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#171717"/>
+    </marker>
+    <marker id="arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#D63F26"/>
+    </marker>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#737373"/>
+    </marker>
+    <style>
+      .t-brand { font: 500 20px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #171717; letter-spacing: -0.02em; }
+      .t-head  { font: 500 14px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #171717; }
+      .t-sec   { font: 500 13px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #525252; }
+      .t-mono  { font: 400 12px/1 "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #171717; }
+      .t-mut   { font: 400 11.5px/1 "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #525252; }
+      .t-acc   { font: 500 11.5px/1 "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #D63F26; }
+      .frame   { fill: #FFFFFF; stroke: #D8DCE3; stroke-width: 1; rx: 12; }
+      .well    { fill: #F2F3F5; stroke: #E2E5EB; stroke-width: 1; rx: 6; }
+      .cap     { fill: #FFFFFF; stroke: #D8DCE3; stroke-width: 1; rx: 4; }
+      .rule    { stroke: #E2E5EB; stroke-width: 1; }
+    </style>
+  </defs>
+
+  <!-- Neutral Graphite Drafting Surface -->
+  <rect width="1440" height="820" fill="#FAFAFA"/>
+
+  <!-- Top Structural Bar -->
+  <g transform="translate(48, 44)">
+    <text x="0" y="0" class="t-brand">Ludex</text>
+    <text x="80" y="0" class="t-sec">System architecture and Socket.IO route</text>
+
+    <!-- Inline Legend (3 signal classes, clean alignment) -->
+    <g transform="translate(944, -6)">
+      <line x1="0" y1="0" x2="24" y2="0" stroke="#D63F26" stroke-width="2"/>
+      <text x="32" y="4" class="t-mut">Input stream</text>
+
+      <line x1="140" y1="0" x2="164" y2="0" stroke="#171717" stroke-width="1.5"/>
+      <text x="172" y="4" class="t-mut">Control</text>
+
+      <line x1="252" y1="0" x2="276" y2="0" stroke="#737373" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <text x="284" y="4" class="t-mut">HTTPS / Feedback</text>
+    </g>
+    <line x1="0" y1="20" x2="1344" y2="20" class="rule"/>
+  </g>
+
+  <!-- COLUMN 1: PHONE CLIENTS -->
+  <g transform="translate(48, 92)">
+    <text x="0" y="14" class="t-head">Phone clients</text>
+    <text x="272" y="14" class="t-mut" text-anchor="end">LAN Wi-Fi</text>
+
+    <!-- Slot Keycaps -->
+    <g transform="translate(0, 32)">
+      <rect width="74" height="32" class="cap"/>
+      <text x="37" y="20" class="t-mono" text-anchor="middle">P1</text>
+
+      <rect x="86" width="74" height="32" class="cap"/>
+      <text x="123" y="20" class="t-mono" text-anchor="middle">P2</text>
+
+      <rect x="172" width="74" height="32" class="cap"/>
+      <text x="209" y="20" class="t-mono" text-anchor="middle">P3</text>
+
+      <rect x="258" width="74" height="32" class="cap"/>
+      <text x="295" y="20" class="t-mono" text-anchor="middle">P4</text>
+    </g>
+
+    <!-- Input Capture Module -->
+    <g transform="translate(0, 84)">
+      <rect width="332" height="160" class="frame"/>
+      <text x="20" y="30" class="t-head">Input capture</text>
+      <line x1="20" y1="44" x2="312" y2="44" class="rule"/>
+
+      <rect x="20" y="60" width="140" height="36" class="well"/>
+      <text x="32" y="82" class="t-mono">PointerEvents</text>
+
+      <rect x="172" y="60" width="140" height="36" class="well"/>
+      <text x="184" y="82" class="t-mono">DeviceMotion</text>
+
+      <rect x="20" y="108" width="292" height="36" class="well"/>
+      <text x="32" y="130" class="t-mut">Latch buffer with 60 to 120 Hz cap</text>
+    </g>
+
+    <!-- Layout Profiles Module -->
+    <g transform="translate(0, 264)">
+      <rect width="332" height="112" class="frame"/>
+      <text x="20" y="30" class="t-head">Controller profiles</text>
+      <line x1="20" y1="44" x2="312" y2="44" class="rule"/>
+
+      <rect x="20" y="60" width="90" height="34" class="well"/>
+      <text x="65" y="81" class="t-mono" text-anchor="middle">gamepad</text>
+
+      <rect x="121" y="60" width="90" height="34" class="well"/>
+      <text x="166" y="81" class="t-mono" text-anchor="middle">arcade</text>
+
+      <rect x="222" y="60" width="90" height="34" class="well"/>
+      <text x="267" y="81" class="t-mono" text-anchor="middle">custom</text>
+    </g>
+
+    <!-- Actuators Module -->
+    <g transform="translate(0, 396)">
+      <rect width="332" height="112" class="frame"/>
+      <text x="20" y="30" class="t-head">Device actuators</text>
+      <line x1="20" y1="44" x2="312" y2="44" class="rule"/>
+
+      <rect x="20" y="60" width="140" height="34" class="well"/>
+      <text x="32" y="81" class="t-mono">Vibration API</text>
+
+      <rect x="172" y="60" width="140" height="34" class="well"/>
+      <text x="184" y="81" class="t-mono">WakeLock</text>
+    </g>
+  </g>
+
+  <!-- COLUMN 2: NODE.JS LAN RELAY -->
+  <g transform="translate(492, 92)">
+    <text x="0" y="14" class="t-head">Node.js LAN relay</text>
+    <text x="456" y="14" class="t-mut" text-anchor="end">TLS :8443</text>
+
+    <!-- Express HTTPS -->
+    <g transform="translate(0, 32)">
+      <rect width="456" height="112" class="frame"/>
+      <text x="20" y="30" class="t-head">Express HTTPS</text>
+      <line x1="20" y1="44" x2="436" y2="44" class="rule"/>
+
+      <rect x="20" y="60" width="68" height="34" class="well"/>
+      <text x="54" y="81" class="t-mono" text-anchor="middle">/</text>
+
+      <rect x="96" y="60" width="108" height="34" class="well"/>
+      <text x="150" y="81" class="t-mono" text-anchor="middle">/c/:room</text>
+
+      <rect x="212" y="60" width="112" height="34" class="well"/>
+      <text x="268" y="81" class="t-mono" text-anchor="middle">/api/pair</text>
+
+      <rect x="332" y="60" width="104" height="34" class="well"/>
+      <text x="384" y="81" class="t-mono" text-anchor="middle">/api/health</text>
+    </g>
+
+    <!-- Socket.IO Engine -->
+    <g transform="translate(0, 164)">
+      <rect width="456" height="92" class="frame"/>
+      <text x="20" y="30" class="t-head">Socket.IO transport</text>
+      <line x1="20" y1="44" x2="436" y2="44" class="rule"/>
+      <text x="20" y="72" class="t-mut">WebSocket primary, non-volatile packets, ping 10s / timeout 5s</text>
+    </g>
+
+    <!-- Room and Slot Router -->
+    <g transform="translate(0, 276)">
+      <rect width="456" height="232" class="frame"/>
+      <text x="20" y="30" class="t-head">Room and slot router</text>
+      <line x1="20" y1="44" x2="436" y2="44" class="rule"/>
+
+      <rect x="20" y="60" width="202" height="44" class="well"/>
+      <text x="32" y="86" class="t-mono">room:&lt;id&gt;:ctrl</text>
+
+      <rect x="234" y="60" width="202" height="44" class="well"/>
+      <text x="246" y="86" class="t-mono">room:&lt;id&gt;:host</text>
+
+      <rect x="20" y="116" width="416" height="44" class="well"/>
+      <text x="32" y="142" class="t-mono">slots[0..3] mapped to socket.id and session token (5s grace)</text>
+
+      <rect x="20" y="172" width="202" height="40" class="well"/>
+      <text x="32" y="196" class="t-acc">Tag slot then emit :host</text>
+
+      <rect x="234" y="172" width="202" height="40" class="well"/>
+      <text x="246" y="196" class="t-mut">Route slot to socket.id</text>
+    </g>
+  </g>
+
+  <!-- COLUMN 3: HOST CONSUMERS -->
+  <g transform="translate(1060, 92)">
+    <text x="0" y="14" class="t-head">Host consumers</text>
+    <text x="332" y="14" class="t-mut" text-anchor="end">Local PC</text>
+
+    <!-- Host Console -->
+    <g transform="translate(0, 32)">
+      <rect width="332" height="148" class="frame"/>
+      <text x="20" y="30" class="t-head">Host console</text>
+      <line x1="20" y1="44" x2="312" y2="44" class="rule"/>
+
+      <rect x="20" y="60" width="140" height="34" class="well"/>
+      <text x="32" y="81" class="t-mono">QR pairing</text>
+
+      <rect x="172" y="60" width="140" height="34" class="well"/>
+      <text x="184" y="81" class="t-mono">Slot table</text>
+
+      <rect x="20" y="102" width="292" height="32" class="well"/>
+      <text x="32" y="122" class="t-mut">Live input and RTT inspector</text>
+    </g>
+
+    <!-- Web Game SDK -->
+    <g transform="translate(0, 200)">
+      <rect width="332" height="144" class="frame"/>
+      <text x="20" y="30" class="t-head">Browser host SDK</text>
+      <line x1="20" y1="44" x2="312" y2="44" class="rule"/>
+
+      <rect x="20" y="60" width="292" height="32" class="well"/>
+      <text x="32" y="80" class="t-mono">onButton / onAxis / onImu</text>
+
+      <rect x="20" y="100" width="292" height="32" class="well"/>
+      <text x="32" y="120" class="t-mono">haptic() / setProfile()</text>
+    </g>
+
+    <!-- Native Bridge -->
+    <g transform="translate(0, 364)">
+      <rect width="332" height="144" class="frame"/>
+      <text x="20" y="30" class="t-head">OS input bridge</text>
+      <line x1="20" y1="44" x2="312" y2="44" class="rule"/>
+
+      <rect x="20" y="60" width="292" height="32" class="well"/>
+      <text x="32" y="80" class="t-mono">Virtual gamepad adapter</text>
+
+      <rect x="20" y="100" width="292" height="32" class="well"/>
+      <text x="32" y="120" class="t-mono">Keyboard / HID mapping</text>
+    </g>
+  </g>
+
+  <!-- SIGNAL BUSES (LEFT -> CENTER) -->
+  <path d="M 380 180 L 492 180" fill="none" stroke="#737373" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arr-muted)"/>
+  <text x="436" y="170" class="t-mut" text-anchor="middle">GET /c/:r</text>
+
+  <path d="M 380 288 L 492 288" fill="none" stroke="#D63F26" stroke-width="2" marker-end="url(#arr-accent)"/>
+  <text x="436" y="278" class="t-acc" text-anchor="middle">input:*</text>
+
+  <path d="M 380 412 L 492 412" fill="none" stroke="#171717" stroke-width="1.5" marker-start="url(#arr-ink)" marker-end="url(#arr-ink)"/>
+  <text x="436" y="402" class="t-mono" text-anchor="middle">slot / ping</text>
+
+  <path d="M 492 544 L 380 544" fill="none" stroke="#737373" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arr-muted)"/>
+  <text x="436" y="534" class="t-mut" text-anchor="middle">fb / profile</text>
+
+  <!-- SIGNAL BUSES (CENTER -> RIGHT) -->
+  <path d="M 948 180 L 1060 180" fill="none" stroke="#737373" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arr-muted)"/>
+  <text x="1004" y="170" class="t-mut" text-anchor="middle">/ and /pair</text>
+
+  <path d="M 948 340 L 1060 340" fill="none" stroke="#D63F26" stroke-width="2" marker-end="url(#arr-accent)"/>
+  <text x="1004" y="330" class="t-acc" text-anchor="middle">slot + input</text>
+
+  <path d="M 948 416 L 1060 416" fill="none" stroke="#171717" stroke-width="1.5" marker-start="url(#arr-ink)" marker-end="url(#arr-ink)"/>
+  <text x="1004" y="406" class="t-mono" text-anchor="middle">presence</text>
+
+  <path d="M 1060 516 L 948 516" fill="none" stroke="#737373" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arr-muted)"/>
+  <text x="1004" y="506" class="t-mut" text-anchor="middle">fb / profile</text>
+
+  <!-- BOTTOM PIPELINE STRIP (OPEN HAIRLINE ARCHITECTURE, NO NUMBERED EYEBROWS) -->
+  <g transform="translate(48, 636)">
+    <line x1="0" y1="0" x2="1344" y2="0" class="rule"/>
+    <text x="0" y="28" class="t-head">Socket.IO controller lifecycle</text>
+
+    <g transform="translate(0, 48)">
+      <!-- Stage 1 -->
+      <rect width="244" height="104" class="frame"/>
+      <text x="16" y="28" class="t-head">Handshake</text>
+      <text x="16" y="54" class="t-mono">register(role, room)</text>
+      <text x="16" y="74" class="t-mut">slot:assign(P1..P4)</text>
+      <text x="16" y="92" class="t-mut">persist session token</text>
+
+      <path d="M 244 52 L 275 52" fill="none" stroke="#171717" stroke-width="1.5" marker-end="url(#arr-ink)"/>
+
+      <!-- Stage 2 -->
+      <g transform="translate(275, 0)">
+        <rect width="244" height="104" class="frame"/>
+        <text x="16" y="28" class="t-head">Discrete button</text>
+        <text x="16" y="54" class="t-acc">input:btn</text>
+        <text x="16" y="74" class="t-mut">pointerdown / pointerup</text>
+        <text x="16" y="92" class="t-mut">immediate emit</text>
+      </g>
+
+      <path d="M 519 52 L 550 52" fill="none" stroke="#171717" stroke-width="1.5" marker-end="url(#arr-ink)"/>
+
+      <!-- Stage 3 -->
+      <g transform="translate(550, 0)">
+        <rect width="244" height="104" class="frame"/>
+        <text x="16" y="28" class="t-head">Continuous axis</text>
+        <text x="16" y="54" class="t-acc">input:axis / input:imu</text>
+        <text x="16" y="74" class="t-mut">latest sample latched</text>
+        <text x="16" y="92" class="t-mut">60 to 120 Hz cap</text>
+      </g>
+
+      <path d="M 794 52 L 825 52" fill="none" stroke="#171717" stroke-width="1.5" marker-end="url(#arr-ink)"/>
+
+      <!-- Stage 4 -->
+      <g transform="translate(825, 0)">
+        <rect width="244" height="104" class="frame"/>
+        <text x="16" y="28" class="t-head">Host feedback</text>
+        <text x="16" y="54" class="t-mono">fb:haptic / ctrl:profile</text>
+        <text x="16" y="74" class="t-mut">unicast by slot index</text>
+        <text x="16" y="92" class="t-mut">or room broadcast</text>
+      </g>
+
+      <path d="M 1069 52 L 1100 52" fill="none" stroke="#171717" stroke-width="1.5" marker-end="url(#arr-ink)"/>
+
+      <!-- Stage 5 -->
+      <g transform="translate(1100, 0)">
+        <rect width="244" height="104" class="frame"/>
+        <text x="16" y="28" class="t-head">Session recovery</text>
+        <text x="16" y="54" class="t-mono">input:reset on blur</text>
+        <text x="16" y="74" class="t-mut">5s slot grace on drop</text>
+        <text x="16" y="92" class="t-mut">reclaim by token</text>
+      </g>
+    </g>
+  </g>
+</svg>
