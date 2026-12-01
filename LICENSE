@@ -1,0 +1,169 @@
+Ludex Source-Available Non-Commercial License
+Copyright (c) 2026 chil728 (chanhinieong@gmail.com)
+All Rights Reserved.
+
+This software, including its source code, compiled artifacts, user interface
+designs, visual assets, controller profiles, scripts, and accompanying
+documentation (collectively, the "Software"), is the exclusive intellectual
+property of chil728 (the "Copyright Holder").
+
+By downloading, accessing, viewing, cloning, or running any part of the
+Software, you agree to be bound by the terms of this License. If you do not
+agree to these terms, you must immediately cease all use and delete all copies
+of the Software in your possession.
+
+-------------------------------------------------------------------------------
+1. LIMITED PERMITTED USE
+-------------------------------------------------------------------------------
+
+Subject to strict compliance with all restrictions in this License, the
+Copyright Holder grants you a limited, revocable, non-exclusive,
+non-transferable, non-sublicensable license solely to:
+
+  (a) View and study the source code on GitHub for personal educational
+      reference; and
+  (b) Download and run the unmodified Software locally on your own personal
+      devices strictly for personal, private, non-commercial entertainment or
+      evaluation.
+
+All rights not expressly granted in this Section 1 are strictly reserved by
+the Copyright Holder.
+
+-------------------------------------------------------------------------------
+2. PROHIBITION OF COMMERCIAL AND BUSINESS USE
+-------------------------------------------------------------------------------
+
+Any commercial, business, enterprise, or revenue-generating use of the
+Software is strictly prohibited without prior written authorization from the
+Copyright Holder. Prohibited activities include, without limitation:
+
+  (a) Selling, renting, leasing, licensing, or charging fees for access to the
+      Software or any service powered by the Software;
+  (b) Deploying, hosting, or operating the Software for any business,
+      company, organization, commercial gaming venue, arcade, esports event,
+      or paid client project;
+  (c) Bundling, embedding, or distributing the Software with any commercial
+      hardware, software product, or paid subscription; and
+  (d) Generating direct or indirect commercial revenue from the Software,
+      including advertising-supported distribution or commercial SaaS hosting.
+
+-------------------------------------------------------------------------------
+3. PROHIBITION OF SECONDARY DEVELOPMENT AND DERIVATIVE WORKS
+-------------------------------------------------------------------------------
+
+Secondary development and derivative works are strictly prohibited without
+prior written authorization from the Copyright Holder. You may NOT:
+
+  (a) Modify, adapt, alter, translate, fork for redistribution, or build
+      secondary software, plugins, wrappers, or derivative works based on the
+      Software, in whole or in part;
+  (b) Extract, copy, reuse, or repurpose any source code, UI components,
+      architectural diagrams, icons, brand assets, or controller profiles from
+      the Software into another project (whether personal, open-source, or
+      commercial);
+  (c) Repackage, rebrand, white-label, or redistribute the Software (whether
+      modified or unmodified) on any website, repository, package registry, or
+      application store; or
+  (d) Decompile, reverse engineer, or otherwise attempt to circumvent
+      technical or licensing protections of the Software except to the minimum
+      extent mandated by applicable law.
+
+-------------------------------------------------------------------------------
+4. PROHIBITION OF AI / MACHINE LEARNING TRAINING AND DATA HARVESTING
+-------------------------------------------------------------------------------
+
+You may NOT scrape, crawl, index, ingest, extract, or use any part of the
+Software (including source code, documentation, layout definitions, diagrams,
+or visual assets) to:
+
+  (a) Train, pre-train, fine-tune, distill, benchmark, validate, or evaluate
+      any artificial intelligence, machine learning, neural network, large
+      language model (LLM), code-generation model, or generative media model;
+  (b) Construct, augment, or distribute any dataset, corpus, vector database,
+      or retrieval index intended for AI or machine learning systems; or
+  (c) Perform automated bulk collection for commercial or third-party AI
+      tooling.
+
+This prohibition applies regardless of whether the resulting AI model, weights,
+or dataset is commercial, academic, or publicly released.
+
+-------------------------------------------------------------------------------
+5. AI ETHICS AND RESPONSIBLE USE
+-------------------------------------------------------------------------------
+
+You may NOT use the Software, directly or indirectly, in any manner that
+violates ethical, legal, or human-rights standards. Strictly prohibited uses
+include, without limitation:
+
+  (a) Weapons, Military, and Surveillance: Integration with autonomous weapons,
+      military or combat systems, mass surveillance, biometric tracking, or
+      tools that infringe human rights, civil liberties, or personal privacy;
+  (b) Cheating and Circumvention: Using the Software or its OS Input Bridge
+      to automate gameplay, run unauthorized bots or macros, spoof hardware
+      identifiers, or bypass anti-cheat, rate-limiting, or access controls in
+      online multiplayer games or third-party platforms;
+  (c) Unsupervised Automated Exploitation: Connecting autonomous AI agents or
+      unattended scripts to the Software's virtual controller or keyboard and
+      mouse input bridge to perform deceptive, fraudulent, abusive, or
+      unauthorized actions on local or remote systems; and
+  (d) Harmful or Illegal Activity: Any use involving malware, unauthorized
+      remote control, keylogging, harassment, fraud, or violation of any
+      applicable local, national, or international law.
+
+-------------------------------------------------------------------------------
+6. ATTRIBUTION, TRADEMARKS, AND NOTICE INTEGRITY
+-------------------------------------------------------------------------------
+
+You must retain all copyright notices, authorship credits, and this License
+intact in any permitted local copy of the Software. This License does not grant
+any rights to use the "Ludex" name, logo, wordmark, or the Copyright Holder's
+identity in publicity, branding, or in any manner that implies endorsement or
+affiliation.
+
+-------------------------------------------------------------------------------
+7. THIRD-PARTY COMPONENTS
+-------------------------------------------------------------------------------
+
+This Software relies on third-party open-source packages (such as those listed
+in package.json and optional Python libraries). Those third-party components
+remain the property of their respective authors and are governed solely by
+their own respective licenses. Nothing in this License restricts rights granted
+to you directly by those third-party licenses.
+
+-------------------------------------------------------------------------------
+8. TERMINATION
+-------------------------------------------------------------------------------
+
+Your limited rights under Section 1 terminate automatically and immediately
+without notice if you breach any term of this License. Upon termination, you
+must immediately stop using the Software and destroy all copies in your
+possession or control. Sections 2 through 10 survive termination.
+
+-------------------------------------------------------------------------------
+9. DISCLAIMER OF WARRANTY AND LIMITATION OF LIABILITY
+-------------------------------------------------------------------------------
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT.
+
+IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, LOSS OF DATA, LOSS OF PROFITS, GAME ACCOUNT SUSPENSIONS, HARDWARE
+ISSUES, OR BUSINESS INTERRUPTION) ARISING IN ANY WAY OUT OF THE USE OF OR
+INABILITY TO USE THE SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH
+DAMAGE.
+
+-------------------------------------------------------------------------------
+10. SEVERABILITY AND WRITTEN PERMISSION
+-------------------------------------------------------------------------------
+
+If any provision of this License is held invalid or unenforceable under
+applicable law, that provision shall be enforced to the maximum extent
+permitted, and the remaining provisions shall remain in full force and effect.
+
+To request explicit written permission, a commercial license, or secondary
+development authorization, contact the Copyright Holder at:
+
+  Email:  chanhinieong@gmail.com
+  GitHub: https://github.com/chil728/ludex

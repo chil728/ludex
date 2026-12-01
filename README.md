@@ -168,3 +168,18 @@ python -m pip install vgamepad
 - [docs/SPEC.md](docs/SPEC.md) — Technical specification, stack details, and directory layout
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Full HTTP routes, Socket.IO event contract, and button mappings
 - [AGENTS.md](AGENTS.md) — Design tokens, direction, and engineering governance
+
+---
+
+## License
+
+Copyright (c) 2026 chil728. All Rights Reserved.
+
+Ludex is distributed under the [Ludex Source-Available Non-Commercial License](LICENSE). You may view the source code and run the unmodified application locally for personal, non-commercial use only.
+
+- **No commercial or business use:** Selling, hosting, bundling, or enterprise deployment is prohibited without prior written permission.
+- **No secondary development or derivatives:** Modifying, redistributing, repackaging, or reusing code and assets in other projects is prohibited.
+- **No AI or ML training:** Scraping or ingesting this repository to train, fine-tune, or evaluate AI/ML models or datasets is strictly prohibited.
+- **AI ethics and responsible use:** Use in weapons, surveillance, automated game cheating, anti-cheat circumvention, or unsupervised abusive automation is strictly prohibited.
+
+For written authorization or commercial licensing inquiries, contact `chanhinieong@gmail.com`.

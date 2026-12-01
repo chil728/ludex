@@ -74,7 +74,14 @@ export function SiteFooter() {
               </div>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-text-tertiary tabular">
                 <span>v1.0.0</span>
-                <span>ISC License</span>
+                <a
+                  href="https://github.com/chil728/ludex/blob/main/LICENSE"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  All Rights Reserved
+                </a>
                 <span>Node.js 22+</span>
               </div>
             </div>
