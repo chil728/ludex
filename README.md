@@ -76,6 +76,8 @@ npm ci
 npm run dev
 ```
 
+On **Windows**, you can also double-click [`start.bat`](start.bat) after downloading the repository to install dependencies automatically, start the LAN server, and open `http://localhost:3000/console`.
+
 For a compiled production server on your local network:
 
 ```bash
