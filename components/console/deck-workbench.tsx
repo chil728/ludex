@@ -15,6 +15,7 @@ import {
   Smartphone,
   Undo2,
 } from "lucide-react";
+import { BridgeControl } from "@/components/console/bridge-control";
 import { ConnectPhoneModal } from "@/components/console/connect-phone-modal";
 import { WorkbenchCanvas } from "@/components/console/workbench-canvas";
 import {
@@ -49,6 +50,7 @@ import {
   type DeckWidget,
   type DeckWidgetConfig,
 } from "@/lib/profile-types";
+import { useHostRoom } from "@/lib/use-host-room";
 import { cn } from "@/lib/utils";
 
 const MAX_HISTORY = 40;
@@ -220,6 +222,18 @@ export function DeckWorkbench({ profileId }: DeckWorkbenchProps) {
     "idle" | "saving" | "saved" | "error"
   >("idle");
   const [connectOpen, setConnectOpen] = React.useState(false);
+
+  const {
+    presence: hostPresence,
+    connectedCount: pairedPhones,
+    sendHaptic,
+    pushProfile,
+  } = useHostRoom({
+    roomCode: profile?.roomCode,
+    profile,
+    enabled: loadState === "ready" && profile !== null,
+    onInputLabel: setLastTestEvent,
+  });
 
   const [isEditingName, setIsEditingName] = React.useState(false);
   const [draftName, setDraftName] = React.useState("");
@@ -588,6 +602,9 @@ export function DeckWorkbench({ profileId }: DeckWorkbenchProps) {
           setProfile((curr) =>
             curr ? { ...curr, updatedAt: saved.updatedAt } : curr
           );
+          pushProfile(saved);
+        } else {
+          pushProfile(target);
         }
 
         setIsDirty(false);
@@ -599,7 +616,7 @@ export function DeckWorkbench({ profileId }: DeckWorkbenchProps) {
         setSaveStatus("error");
       }
     },
-    [commitPendingHistory, profileId]
+    [commitPendingHistory, profileId, pushProfile]
   );
 
   const handleDropTemplate = React.useCallback(
@@ -1460,6 +1477,8 @@ export function DeckWorkbench({ profileId }: DeckWorkbenchProps) {
                 )}
               </Button>
 
+              <BridgeControl roomCode={profile.roomCode} />
+
               <Button
                 type="button"
                 variant="default"
@@ -1467,7 +1486,7 @@ export function DeckWorkbench({ profileId }: DeckWorkbenchProps) {
                 onClick={() => setConnectOpen(true)}
               >
                 <Smartphone className="size-3.5" strokeWidth={1.5} />
-                <span>Connect</span>
+                <span>{pairedPhones > 0 ? `Paired (${pairedPhones})` : "Connect"}</span>
               </Button>
 
               <Tooltip>
@@ -1721,6 +1740,8 @@ export function DeckWorkbench({ profileId }: DeckWorkbenchProps) {
             onClose={() => setConnectOpen(false)}
             profile={profile}
             onUpdateRoomCode={handleUpdateRoomCode}
+            presence={hostPresence}
+            onTestHaptic={sendHaptic}
           />
         </div>
       </TooltipProvider>

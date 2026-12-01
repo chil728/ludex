@@ -58,9 +58,10 @@ Every webpage, diagram, asset, and document must satisfy all 20 constraints:
 
 ## Engineering Specs
 
-- **Stack:** Node.js 22+ (ESM), Express 5, Socket.IO 4 (WebSocket-first, non-volatile), OpenSSL local TLS, Vanilla ES Modules, `qrcode`, `node:test`, Playwright.
-- **HTTP Routes:** `/` (Host Console), `/c` and `/c/:room` (Phone Controller), `/api/pair` (LAN QR payload), `/api/health`.
+- **Stack:** Node.js 22+ (ESM), Next.js 16 + React 19 + TypeScript + Tailwind CSS 4, custom HTTP/HTTPS server with Socket.IO 4 (WebSocket-first with automatic polling fallback, non-volatile), OpenSSL local TLS, Python 3 OS Input Bridge (`vgamepad` / ViGEmBus virtual Xbox 360 + native Win32 `SendInput` keyboard and mouse), `qrcode`, `node:test`.
+- **HTTP Routes:** `/` (Landing), `/console` and `/console/:id` (Host Console and Deck Workbench), `/c` and `/c/:room` (Phone Controller), `/ui` (UI Workbench), `/api/pair` (LAN QR payload), `/api/health`, `/api/bridge` (OS Input Bridge control), `/api/profiles/*`, `/api/rooms/:room/profile`.
 - **Socket.IO Rooms:** `room:<id>:host`, `room:<id>:ctrl`, slots `P1`–`P4` with `5s` disconnect grace.
+- **OS Input Bridge:** Modes `off`, `xbox` (virtual Xbox 360 via ViGEmBus with game rumble forwarded to `fb:haptic`), and `kbm` (zero-driver Win32 hardware scan codes and relative mouse deltas).
 - **Events:** `register`, `slot:assign`, `slot:full`, `presence`, `input:btn`, `input:axis`, `input:imu`, `input:reset`, `fb:haptic`, `ctrl:profile`, `net:ping`, `net:pong`.
 
 ## Git

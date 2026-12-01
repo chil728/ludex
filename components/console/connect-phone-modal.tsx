@@ -2,15 +2,22 @@
 
 import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, ChevronDown, Copy, RefreshCw, X } from "lucide-react";
+import { Check, ChevronDown, Copy, RefreshCw, Smartphone, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Keycap } from "@/components/ui/keycap";
 import { QrCode } from "@/components/ui/qr-code";
 import type { DeckProfile } from "@/lib/profile-types";
+import type {
+  PairApiResponse,
+  PairCandidate,
+  RoomPresence,
+  SlotId,
+} from "@/lib/socket-types";
+import { useHostRoom } from "@/lib/use-host-room";
 import { cn } from "@/lib/utils";
 
 const ROOM_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-const SLOTS = ["P1", "P2", "P3", "P4"] as const;
+const SLOTS: SlotId[] = ["P1", "P2", "P3", "P4"];
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 function generateRoomCode(): string {
@@ -26,6 +33,8 @@ export interface ConnectPhoneModalProps {
   onClose: () => void;
   profile: DeckProfile;
   onUpdateRoomCode?: (code: string) => void;
+  presence?: RoomPresence | null;
+  onTestHaptic?: (pattern?: number[], slot?: SlotId) => void;
 }
 
 export function ConnectPhoneModal({
@@ -33,24 +42,68 @@ export function ConnectPhoneModal({
   onClose,
   profile,
   onUpdateRoomCode,
+  presence: externalPresence,
+  onTestHaptic: externalTestHaptic,
 }: ConnectPhoneModalProps) {
   const [roomCode, setRoomCode] = React.useState(profile.roomCode || "A7K2");
-  const [lanIp, setLanIp] = React.useState("192.168.1.42");
+  const [lanIp, setLanIp] = React.useState("");
   const [port, setPort] = React.useState("8443");
+  const [protocol, setProtocol] = React.useState<"https" | "http">("https");
+  const [httpPort, setHttpPort] = React.useState(3000);
+  const [httpsPort, setHttpsPort] = React.useState(8443);
+  const [httpsReady, setHttpsReady] = React.useState(false);
+  const [candidates, setCandidates] = React.useState<PairCandidate[]>([]);
   const [hostOpen, setHostOpen] = React.useState(false);
   const [urlCopied, setUrlCopied] = React.useState(false);
+
+  const manageOwnRoom = open && externalPresence === undefined;
+  const ownRoom = useHostRoom({
+    roomCode,
+    profile,
+    enabled: manageOwnRoom,
+  });
+
+  const activePresence = externalPresence ?? ownRoom.presence;
+  const sendHaptic = externalTestHaptic ?? ownRoom.sendHaptic;
 
   React.useEffect(() => {
     setRoomCode(profile.roomCode || "A7K2");
   }, [profile.id, profile.roomCode]);
 
+  // Fetch detected LAN IPv4 address, active HTTP/HTTPS ports, and TLS readiness
   React.useEffect(() => {
-    if (typeof window === "undefined") return;
-    const { hostname } = window.location;
-    if (hostname && hostname !== "localhost" && hostname !== "127.0.0.1") {
-      setLanIp(hostname);
-    }
-  }, []);
+    if (!open) return;
+    let active = true;
+
+    fetch(`/api/pair?room=${encodeURIComponent(profile.roomCode || "LOCAL")}`, {
+      cache: "no-store",
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: PairApiResponse | null) => {
+        if (!active || !data) return;
+        setCandidates(Array.isArray(data.candidates) ? data.candidates : []);
+        setHttpPort(data.httpPort);
+        setHttpsPort(data.httpsPort);
+        setHttpsReady(data.httpsReady);
+        setLanIp((prev) => prev || data.ip);
+        setProtocol(data.protocol);
+        setPort(String(data.port));
+      })
+      .catch(() => {
+        if (!active || typeof window === "undefined") return;
+        const { hostname, protocol: locProto, port: locPort } = window.location;
+        if (hostname && hostname !== "localhost" && hostname !== "127.0.0.1") {
+          setLanIp((prev) => prev || hostname);
+        }
+        const nextProto = locProto === "https:" ? "https" : "http";
+        setProtocol(nextProto);
+        setPort(locPort || (nextProto === "https" ? "8443" : "3000"));
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [open, profile.roomCode]);
 
   React.useEffect(() => {
     if (!open) return;
@@ -73,9 +126,9 @@ export function ConnectPhoneModal({
   }, [open, onClose]);
 
   const cleanCode = roomCode.trim().toUpperCase() || "LOCAL";
-  const cleanIp = lanIp.trim() || "192.168.1.42";
-  const cleanPort = port.trim() || "8443";
-  const pairUrl = `https://${cleanIp}:${cleanPort}/c/${cleanCode}`;
+  const cleanIp = lanIp.trim() || "127.0.0.1";
+  const cleanPort = port.trim() || (protocol === "https" ? String(httpsPort) : String(httpPort));
+  const pairUrl = `${protocol}://${cleanIp}:${cleanPort}/c/${cleanCode}`;
 
   const commitRoomCode = (raw: string) => {
     const normalized = raw.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
@@ -91,6 +144,11 @@ export function ConnectPhoneModal({
     onUpdateRoomCode?.(next);
   };
 
+  const handleSelectProtocol = (nextProto: "https" | "http") => {
+    setProtocol(nextProto);
+    setPort(String(nextProto === "https" ? httpsPort : httpPort));
+  };
+
   const handleCopyUrl = async () => {
     try {
       await navigator.clipboard.writeText(pairUrl);
@@ -100,6 +158,8 @@ export function ConnectPhoneModal({
       setUrlCopied(false);
     }
   };
+
+  const connectedSlots = activePresence?.slots.filter((s) => s.state === "connected") ?? [];
 
   return (
     <AnimatePresence>
@@ -236,42 +296,101 @@ export function ConnectPhoneModal({
                 </button>
 
                 {hostOpen && (
-                  <div className="mt-3 grid grid-cols-12 gap-2">
-                    <div className="col-span-8 space-y-1">
-                      <label
-                        htmlFor="connect-lan-ip"
-                        className="block text-xs text-muted-foreground"
-                      >
-                        Local IP
-                      </label>
-                      <input
-                        id="connect-lan-ip"
-                        type="text"
-                        value={lanIp}
-                        onChange={(e) => setLanIp(e.target.value)}
-                        placeholder="192.168.1.42"
-                        className="h-9 w-full rounded-[8px] border border-border bg-well px-3 font-mono text-xs text-foreground tabular outline-none transition-[border-color] duration-150 focus:border-primary"
-                      />
+                  <div className="mt-3 space-y-3">
+                    {/* Protocol switch (HTTPS TLS vs plain HTTP) */}
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs text-muted-foreground">Protocol</span>
+                      <div className="inline-flex rounded-[8px] border border-border bg-well p-0.5">
+                        <button
+                          type="button"
+                          onClick={() => handleSelectProtocol("https")}
+                          disabled={!httpsReady}
+                          className={cn(
+                            "h-7 rounded-[6px] px-2.5 font-mono text-xs transition-colors duration-150 disabled:opacity-40",
+                            protocol === "https"
+                              ? "bg-card text-foreground"
+                              : "text-muted-foreground hover:text-foreground"
+                          )}
+                        >
+                          HTTPS ({httpsPort})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleSelectProtocol("http")}
+                          className={cn(
+                            "h-7 rounded-[6px] px-2.5 font-mono text-xs transition-colors duration-150",
+                            protocol === "http"
+                              ? "bg-card text-foreground"
+                              : "text-muted-foreground hover:text-foreground"
+                          )}
+                        >
+                          HTTP ({httpPort})
+                        </button>
+                      </div>
                     </div>
 
-                    <div className="col-span-4 space-y-1">
-                      <label
-                        htmlFor="connect-lan-port"
-                        className="block text-xs text-muted-foreground"
-                      >
-                        Port
-                      </label>
-                      <input
-                        id="connect-lan-port"
-                        type="text"
-                        value={port}
-                        onChange={(e) =>
-                          setPort(e.target.value.replace(/[^0-9]/g, "").slice(0, 5))
-                        }
-                        placeholder="8443"
-                        className="h-9 w-full rounded-[8px] border border-border bg-well px-3 font-mono text-xs text-foreground tabular outline-none transition-[border-color] duration-150 focus:border-primary"
-                      />
+                    <div className="grid grid-cols-12 gap-2">
+                      <div className="col-span-8 space-y-1">
+                        <label
+                          htmlFor="connect-lan-ip"
+                          className="block text-xs text-muted-foreground"
+                        >
+                          Local IP
+                        </label>
+                        <input
+                          id="connect-lan-ip"
+                          type="text"
+                          value={lanIp}
+                          onChange={(e) => setLanIp(e.target.value)}
+                          placeholder="192.168.1.42"
+                          className="h-9 w-full rounded-[8px] border border-border bg-well px-3 font-mono text-xs text-foreground tabular outline-none transition-[border-color] duration-150 focus:border-primary"
+                        />
+                      </div>
+
+                      <div className="col-span-4 space-y-1">
+                        <label
+                          htmlFor="connect-lan-port"
+                          className="block text-xs text-muted-foreground"
+                        >
+                          Port
+                        </label>
+                        <input
+                          id="connect-lan-port"
+                          type="text"
+                          value={port}
+                          onChange={(e) =>
+                            setPort(e.target.value.replace(/[^0-9]/g, "").slice(0, 5))
+                          }
+                          placeholder={protocol === "https" ? "8443" : "3000"}
+                          className="h-9 w-full rounded-[8px] border border-border bg-well px-3 font-mono text-xs text-foreground tabular outline-none transition-[border-color] duration-150 focus:border-primary"
+                        />
+                      </div>
                     </div>
+
+                    {candidates.length > 1 && (
+                      <div className="space-y-1">
+                        <span className="block text-xs text-muted-foreground">
+                          Detected adapters
+                        </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {candidates.slice(0, 4).map((cand) => (
+                            <button
+                              key={cand.address}
+                              type="button"
+                              onClick={() => setLanIp(cand.address)}
+                              className={cn(
+                                "rounded-[6px] border px-2 py-1 font-mono text-[11px] tabular transition-colors duration-150",
+                                lanIp === cand.address
+                                  ? "border-primary bg-card text-foreground"
+                                  : "border-border bg-well text-muted-foreground hover:text-foreground"
+                              )}
+                            >
+                              {cand.address}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -280,16 +399,52 @@ export function ConnectPhoneModal({
             {/* Footer */}
             <div className="flex items-center justify-between gap-3 border-t border-border px-5 py-3">
               <div className="flex items-center gap-2" aria-label="Controller slots">
-                {SLOTS.map((slot) => (
-                  <Keycap key={slot} size="sm">
-                    {slot}
-                  </Keycap>
-                ))}
+                {SLOTS.map((slotId) => {
+                  const slotInfo = activePresence?.slots.find((s) => s.slot === slotId);
+                  const isConnected = slotInfo?.state === "connected";
+                  const isGrace = slotInfo?.state === "grace";
+                  return (
+                    <span
+                      key={slotId}
+                      title={
+                        isConnected
+                          ? `${slotId} connected${slotInfo?.rtt !== null ? ` (${slotInfo?.rtt} ms)` : ""}`
+                          : isGrace
+                            ? `${slotId} reconnecting`
+                            : `${slotId} empty`
+                      }
+                    >
+                      <Keycap
+                        size="sm"
+                        className={cn(
+                          isConnected && "border-primary bg-primary text-primary-foreground",
+                          isGrace && "border-hairline-strong text-muted-foreground opacity-70"
+                        )}
+                      >
+                        {slotId}
+                      </Keycap>
+                    </span>
+                  );
+                })}
               </div>
 
-              <Button type="button" variant="outline" size="sm" onClick={onClose}>
-                Done
-              </Button>
+              <div className="flex items-center gap-2">
+                {connectedSlots.length > 0 && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => sendHaptic([24, 32, 24])}
+                  >
+                    <Smartphone className="size-3.5" strokeWidth={1.5} />
+                    <span>Vibrate</span>
+                  </Button>
+                )}
+
+                <Button type="button" variant="outline" size="sm" onClick={onClose}>
+                  Done
+                </Button>
+              </div>
             </div>
           </motion.div>
         </div>

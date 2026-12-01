@@ -55,6 +55,12 @@ export async function PATCH(request: Request, context: RouteContext) {
     if (!profile) {
       return NextResponse.json({ error: "Profile not found" }, { status: 404 });
     }
+    const broadcaster = (
+      globalThis as typeof globalThis & {
+        __ludexBroadcastProfile?: (p: unknown) => void;
+      }
+    ).__ludexBroadcastProfile;
+    broadcaster?.(profile);
     return NextResponse.json({ profile }, { status: 200 });
   } catch (error) {
     console.error(`Failed to update profile ${id}:`, error);

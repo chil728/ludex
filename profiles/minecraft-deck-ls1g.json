@@ -1,8 +1,9 @@
 {
   "id": "minecraft-deck-ls1g",
   "name": "Minecraft Deck",
+  "description": "Full Xbox 360 layout for Minecraft Java with Controllable mod",
   "createdAt": "2026-12-01T13:13:26.350Z",
-  "updatedAt": "2026-12-01T13:42:48.463Z",
+  "updatedAt": "2026-12-01T15:35:41.018Z",
   "deviceId": "iphone-14-pro",
   "device": {
     "id": "iphone-14-pro",
@@ -21,9 +22,210 @@
   },
   "orientation": "landscape",
   "canvasBackground": "#F2F3F5",
-  "accentColor": "#EDEDED",
+  "accentColor": "#D63F26",
   "gridSnap": true,
   "safeAreaVisible": true,
-  "roomCode": "SQAX",
-  "widgets": []
+  "roomCode": "JW5S",
+  "widgets": [
+    {
+      "id": "w_mc_l2_use",
+      "type": "analog-trigger",
+      "label": "L2 Use / Place",
+      "x": 14,
+      "y": 12,
+      "size": 112,
+      "width": 112,
+      "height": 36,
+      "color": "#D63F26",
+      "opacity": 0.96,
+      "config": {
+        "side": "L",
+        "triggerId": "L2",
+        "contour": "left"
+      }
+    },
+    {
+      "id": "w_mc_l1_hotbar_prev",
+      "type": "shoulder-bumper",
+      "label": "L1 Hotbar Left",
+      "x": 14,
+      "y": 24,
+      "size": 104,
+      "width": 104,
+      "height": 28,
+      "color": "#D63F26",
+      "opacity": 0.96,
+      "config": {
+        "side": "L",
+        "bumperId": "L1",
+        "contour": "left"
+      }
+    },
+    {
+      "id": "w_mc_r2_attack",
+      "type": "analog-trigger",
+      "label": "R2 Mine / Attack",
+      "x": 86,
+      "y": 14,
+      "size": 112,
+      "width": 112,
+      "height": 36,
+      "color": "#D63F26",
+      "opacity": 0.96,
+      "config": {
+        "side": "R",
+        "triggerId": "R2",
+        "contour": "right"
+      }
+    },
+    {
+      "id": "w_mc_r1_hotbar_next",
+      "type": "shoulder-bumper",
+      "label": "R1 Hotbar Right",
+      "x": 86,
+      "y": 26,
+      "size": 104,
+      "width": 104,
+      "height": 28,
+      "color": "#D63F26",
+      "opacity": 0.96,
+      "config": {
+        "side": "R",
+        "bumperId": "R1",
+        "contour": "right"
+      }
+    },
+    {
+      "id": "w_mc_select",
+      "type": "system-pill",
+      "label": "SELECT (Players)",
+      "x": 42,
+      "y": 14,
+      "size": 76,
+      "width": 76,
+      "height": 26,
+      "color": "#D63F26",
+      "opacity": 0.94,
+      "config": {
+        "buttonCode": "SELECT"
+      }
+    },
+    {
+      "id": "w_mc_start",
+      "type": "system-pill",
+      "label": "START (Pause)",
+      "x": 58,
+      "y": 14,
+      "size": 76,
+      "width": 76,
+      "height": 26,
+      "color": "#D63F26",
+      "opacity": 0.94,
+      "config": {
+        "buttonCode": "START"
+      }
+    },
+    {
+      "id": "w_mx4sjrzc_v6rj",
+      "type": "touchpad",
+      "label": "Camera Pad",
+      "x": 52,
+      "y": 74,
+      "size": 176,
+      "width": 176,
+      "height": 84,
+      "color": "#D63F26",
+      "opacity": 0.85,
+      "config": {
+        "buttonCode": "TOUCHPAD"
+      }
+    },
+    {
+      "id": "w_mc_l3_sprint",
+      "type": "action-button",
+      "label": "Sprint (L3)",
+      "x": 34,
+      "y": 28,
+      "size": 44,
+      "color": "#D63F26",
+      "opacity": 0.95,
+      "config": {
+        "shape": "squircle",
+        "buttonCode": "L3"
+      }
+    },
+    {
+      "id": "w_mc_r3_sneak",
+      "type": "action-button",
+      "label": "Sneak (R3)",
+      "x": 66,
+      "y": 28,
+      "size": 44,
+      "color": "#D63F26",
+      "opacity": 0.95,
+      "config": {
+        "shape": "squircle",
+        "buttonCode": "R3"
+      }
+    },
+    {
+      "id": "w_mx4scyzx_hzox",
+      "type": "analog-stick",
+      "label": "Left Stick (Move)",
+      "x": 16,
+      "y": 72,
+      "size": 116,
+      "color": "#D63F26",
+      "opacity": 0.98,
+      "config": {
+        "side": "L",
+        "deadzone": 10,
+        "buttonCode": "L3"
+      }
+    },
+    {
+      "id": "w_mx4shb8p_wpcg",
+      "type": "dpad",
+      "label": "D-Pad (F5 / Radial)",
+      "x": 34,
+      "y": 54,
+      "size": 98,
+      "color": "#D63F26",
+      "opacity": 0.96,
+      "config": {
+        "diagonals": false,
+        "buttonCode": "DPAD"
+      }
+    },
+    {
+      "id": "w_mc_rs_look",
+      "type": "analog-stick",
+      "label": "Right Stick (Look)",
+      "x": 84,
+      "y": 72,
+      "size": 153,
+      "color": "#D63F26",
+      "opacity": 0.98,
+      "config": {
+        "side": "R",
+        "deadzone": 8,
+        "buttonCode": "R3"
+      }
+    },
+    {
+      "id": "w_mc_abxy",
+      "type": "face-cluster",
+      "label": "ABXY Cluster",
+      "x": 66,
+      "y": 54,
+      "size": 50,
+      "color": "#D63F26",
+      "opacity": 0.98,
+      "config": {
+        "layout": "abxy",
+        "tinted": true,
+        "shape": "circle"
+      }
+    }
+  ]
 }

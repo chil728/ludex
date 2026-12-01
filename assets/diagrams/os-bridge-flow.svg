@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 520" width="1440" height="520">
+  <defs>
+    <marker id="br-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#D63F26"/>
+    </marker>
+    <marker id="br-mut" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#737373"/>
+    </marker>
+    <style>
+      .t-brand { font: 500 20px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #171717; letter-spacing: -0.02em; }
+      .t-title { font: 500 15px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #171717; }
+      .t-sub   { font: 400 12.5px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #525252; }
+      .t-mono  { font: 500 12px/1 "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #171717; }
+      .t-mut   { font: 400 11.5px/1 "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #525252; }
+      .t-acc   { font: 500 11.5px/1 "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #D63F26; }
+      .t-inv   { font: 500 11.5px/1 "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #FFFFFF; }
+      .card    { fill: #FFFFFF; stroke: #D8DCE3; stroke-width: 1.2; rx: 14; }
+      .well    { fill: #F2F3F5; stroke: #DFE3EA; stroke-width: 1; rx: 8; }
+      .cap     { fill: #FFFFFF; stroke: #D2D6DF; stroke-width: 1; rx: 5; }
+      .cap-on  { fill: #D63F26; stroke: #D63F26; stroke-width: 1; rx: 5; }
+      .cap-dk  { fill: #171717; stroke: #171717; stroke-width: 1; rx: 5; }
+    </style>
+  </defs>
+
+  <!-- Neutral Graphite Drafting Surface -->
+  <rect width="1440" height="520" fill="#FAFAFA"/>
+
+  <!-- Header -->
+  <g transform="translate(56, 48)">
+    <text x="0" y="0" class="t-brand">Windows OS Input Bridge</text>
+    <text x="250" y="0" class="t-sub">Dual-mode native input translation from Socket.IO relay to PC and web games</text>
+
+    <g transform="translate(1152, -16)">
+      <rect width="176" height="26" class="cap"/>
+      <text x="88" y="17" class="t-mono" text-anchor="middle">F9 Emergency Pause</text>
+    </g>
+
+    <line x1="0" y1="22" x2="1328" y2="22" stroke="#E5E7EB" stroke-width="1"/>
+  </g>
+
+  <!-- Stage 1: Relay & Bridge Manager -->
+  <g transform="translate(56, 108)">
+    <rect width="340" height="356" class="card"/>
+
+    <g transform="translate(24, 24)">
+      <rect width="112" height="24" class="cap-dk"/>
+      <text x="56" y="16" class="t-inv" text-anchor="middle">Node.js Relay</text>
+      <rect x="196" width="96" height="24" class="cap"/>
+      <text x="244" y="16" class="t-mono" text-anchor="middle">/api/bridge</text>
+    </g>
+
+    <g transform="translate(24, 72)">
+      <text x="0" y="0" class="t-title">OsBridgeManager</text>
+      <text x="0" y="20" class="t-sub">server/bridge.mjs hooks directly into rooms</text>
+
+      <rect y="40" width="292" height="118" class="well"/>
+      <text x="16" y="66" class="t-mono">Inbound events</text>
+      <text x="16" y="90" class="t-mut">input:btn   { slot, id, pressed }</text>
+      <text x="16" y="112" class="t-mut">input:axis  { slot, id, x, y }</text>
+      <text x="16" y="134" class="t-mut">input:reset { slot }</text>
+
+      <g transform="translate(0, 176)">
+        <rect width="90" height="32" class="cap"/>
+        <text x="45" y="20" class="t-mono" text-anchor="middle">off</text>
+
+        <rect x="101" width="90" height="32" class="cap-on"/>
+        <text x="146" y="20" class="t-inv" text-anchor="middle">xbox</text>
+
+        <rect x="202" width="90" height="32" class="cap"/>
+        <text x="247" y="20" class="t-mono" text-anchor="middle">kbm</text>
+      </g>
+
+      <g transform="translate(0, 224)">
+        <rect width="292" height="32" class="cap"/>
+        <text x="146" y="20" class="t-mut" text-anchor="middle">Scoped by room code or all rooms (*)</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- Pipe 1: NDJSON stdin / stdout IPC -->
+  <g transform="translate(396, 250)">
+    <line x1="0" y1="0" x2="108" y2="0" stroke="#D63F26" stroke-width="2.2" marker-end="url(#br-acc)"/>
+    <text x="58" y="-12" class="t-acc" text-anchor="middle">stdin NDJSON</text>
+
+    <rect x="24" y="18" width="68" height="24" class="cap"/>
+    <text x="58" y="34" class="t-mono" text-anchor="middle">IPC</text>
+
+    <line x1="118" y1="62" x2="10" y2="62" stroke="#737373" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#br-mut)"/>
+    <text x="58" y="82" class="t-mut" text-anchor="middle">rumble -&gt; haptic</text>
+  </g>
+
+  <!-- Stage 2: Python Worker -->
+  <g transform="translate(514, 108)">
+    <rect width="316" height="356" class="card"/>
+
+    <g transform="translate(24, 24)">
+      <rect width="92" height="24" class="cap-on"/>
+      <text x="46" y="16" class="t-inv" text-anchor="middle">Python 3</text>
+      <rect x="172" width="96" height="24" class="cap"/>
+      <text x="220" y="16" class="t-mono" text-anchor="middle">Windows</text>
+    </g>
+
+    <g transform="translate(24, 72)">
+      <text x="0" y="0" class="t-title">bridge_worker.py</text>
+      <text x="0" y="20" class="t-sub">Sub-millisecond local input translator</text>
+
+      <!-- Backend 1: Xbox 360 -->
+      <rect y="40" width="268" height="96" class="well"/>
+      <text x="16" y="64" class="t-mono">XboxBackend (vgamepad)</text>
+      <text x="16" y="86" class="t-mut">ViGEmBus virtual XInput (P1-P4)</text>
+      <text x="16" y="106" class="t-mut">Pre-plugs P1 + motor notifications</text>
+      <text x="16" y="124" class="t-acc">ABXY + PlayStation marks mapped</text>
+
+      <!-- Backend 2: Key + Mouse -->
+      <rect y="150" width="268" height="96" class="well"/>
+      <text x="16" y="174" class="t-mono">KeyboardMouseBackend</text>
+      <text x="16" y="196" class="t-mut">Zero-driver Win32 SendInput API</text>
+      <text x="16" y="216" class="t-mut">Set-1 scan codes + mouse deltas</text>
+      <text x="16" y="234" class="t-mut">Auto key release on reset or F9</text>
+    </g>
+  </g>
+
+  <!-- Forked Output Buses -->
+  <g transform="translate(830, 198)">
+    <!-- Upper branch: XInput -->
+    <line x1="0" y1="0" x2="108" y2="0" stroke="#D63F26" stroke-width="2.2" marker-end="url(#br-acc)"/>
+    <text x="56" y="-12" class="t-acc" text-anchor="middle">XInput P1-P4</text>
+    <line x1="118" y1="30" x2="10" y2="30" stroke="#737373" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#br-mut)"/>
+    <text x="56" y="48" class="t-mut" text-anchor="middle">force feedback</text>
+
+    <!-- Lower branch: SendInput -->
+    <line x1="0" y1="168" x2="108" y2="168" stroke="#171717" stroke-width="2" marker-end="url(#br-mut)"/>
+    <text x="56" y="156" class="t-mono" text-anchor="middle">Win32 HID</text>
+  </g>
+
+  <!-- Stage 3: Target Games (Top: Controller Games, Bottom: KB/M Games) -->
+  <g transform="translate(948, 108)">
+    <!-- Top Card: Virtual Xbox 360 Targets -->
+    <rect width="436" height="170" class="card"/>
+    <g transform="translate(24, 24)">
+      <rect width="124" height="24" class="cap-on"/>
+      <text x="62" y="16" class="t-inv" text-anchor="middle">Xbox 360 Mode</text>
+      <rect x="278" width="110" height="24" class="cap"/>
+      <text x="333" y="16" class="t-mono" text-anchor="middle">Gamepad API</text>
+
+      <text x="0" y="54" class="t-title">Installed PC games and browser games</text>
+      <text x="0" y="76" class="t-sub">Detected natively as Controller (XBOX 360 For Windows)</text>
+
+      <g transform="translate(0, 96)">
+        <rect width="90" height="30" class="well"/>
+        <text x="45" y="19" class="t-mono" text-anchor="middle">Steam</text>
+
+        <rect x="99" width="90" height="30" class="well"/>
+        <text x="144" y="19" class="t-mono" text-anchor="middle">Xbox App</text>
+
+        <rect x="198" width="90" height="30" class="well"/>
+        <text x="243" y="19" class="t-mono" text-anchor="middle">Emulators</text>
+
+        <rect x="297" width="91" height="30" class="well"/>
+        <text x="342" y="19" class="t-mono" text-anchor="middle">Chrome / Edge</text>
+      </g>
+    </g>
+
+    <!-- Bottom Card: Keyboard & Mouse Targets -->
+    <g transform="translate(0, 186)">
+      <rect width="436" height="170" class="card"/>
+      <g transform="translate(24, 24)">
+        <rect width="140" height="24" class="cap-dk"/>
+        <text x="70" y="16" class="t-inv" text-anchor="middle">Key + Mouse Mode</text>
+        <rect x="278" width="110" height="24" class="cap"/>
+        <text x="333" y="16" class="t-mono" text-anchor="middle">Zero Driver</text>
+
+        <text x="0" y="54" class="t-title">Keyboard-first desktop and web games</text>
+        <text x="0" y="76" class="t-sub">Hardware scan codes plus smooth relative mouse look</text>
+
+        <g transform="translate(0, 96)">
+          <rect width="122" height="30" class="well"/>
+          <text x="61" y="19" class="t-mono" text-anchor="middle">Minecraft Java</text>
+
+          <rect x="132" width="122" height="30" class="well"/>
+          <text x="193" y="19" class="t-mono" text-anchor="middle">WASD Web Games</text>
+
+          <rect x="264" width="124" height="30" class="well"/>
+          <text x="326" y="19" class="t-mono" text-anchor="middle">Desktop Apps</text>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

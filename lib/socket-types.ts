@@ -71,3 +71,22 @@ export interface PairApiResponse {
   protocol: "http" | "https";
   qr: string;
 }
+
+export type BridgeMode = "off" | "xbox" | "kbm";
+
+export interface BridgeCapabilities {
+  python: boolean;
+  vgamepadInstalled: boolean;
+  vigemReady: boolean;
+  kbmReady: boolean;
+  error: string | null;
+}
+
+export interface BridgeStatus {
+  mode: BridgeMode;
+  room: string;
+  running: boolean;
+  activeSlots: string[];
+  capabilities: BridgeCapabilities;
+  lastError: string | null;
+}

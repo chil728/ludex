@@ -21,6 +21,8 @@ const googleSans = Google_Sans({
   weight: ["700"],
   variable: "--font-google-sans",
   display: "swap",
+  adjustFontFallback: false,
+  fallback: ["system-ui", "sans-serif"],
 });
 
 export const metadata: Metadata = {

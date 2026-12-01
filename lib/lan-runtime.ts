@@ -61,9 +61,7 @@ export function discoverLanCandidates(): LanCandidate[] {
   for (const [name, entries] of Object.entries(interfaces)) {
     if (!entries) continue;
     for (const entry of entries) {
-      const family =
-        typeof entry.family === "string" ? entry.family : String(entry.family);
-      if (family !== "IPv4" || entry.internal) continue;
+      if (String(entry.family) !== "IPv4" || entry.internal) continue;
       if (!entry.address || entry.address.startsWith("169.254.")) continue;
 
       candidates.push({

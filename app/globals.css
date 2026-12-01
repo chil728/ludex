@@ -291,3 +291,15 @@
     opacity: 0.85;
   }
 }
+
+.phone-controller-root,
+.phone-controller-root * {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.phone-controller-root {
+  overscroll-behavior: none;
+}

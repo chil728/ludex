@@ -17,7 +17,7 @@ interface ArchitectureModelProps {
 
 const MOBILE_PLATFORMS: TechLogoId[] = ["safari", "chrome", "apple", "android"];
 const RELAY_CORE: TechLogoId[] = ["nodejs", "socketio"];
-const RELAY_PROTOCOL: TechLogoId[] = ["express", "websocket", "openssl"];
+const RELAY_PROTOCOL: TechLogoId[] = ["websocket", "openssl", "python"];
 const HOST_TARGETS: TechLogoId[] = ["windows", "linux", "nextjs", "react", "typescript", "tailwindcss"];
 
 function SignalBus({

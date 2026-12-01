@@ -335,7 +335,7 @@ export class RoomManager {
   }
 }
 
-export function attachLudexSocketHandlers(io, roomManager) {
+export function attachLudexSocketHandlers(io, roomManager, hooks = {}) {
   function broadcastPresence(roomId, presence) {
     io.to(hostRoomChannel(roomId)).emit("presence", presence);
     io.to(ctrlRoomChannel(roomId)).emit("presence", presence);
@@ -394,10 +394,15 @@ export function attachLudexSocketHandlers(io, roomManager) {
       if (!meta || meta.role !== "ctrl" || !meta.slot) return;
       if (!payload || typeof payload.id !== "string") return;
 
+      const cleanId = payload.id.slice(0, 32);
+      const pressed = Boolean(payload.pressed);
+
+      hooks.onBtn?.(meta.roomId, meta.slot, cleanId, pressed);
+
       io.to(hostRoomChannel(meta.roomId)).emit("input:btn", {
         slot: meta.slot,
-        id: payload.id.slice(0, 32),
-        pressed: Boolean(payload.pressed),
+        id: cleanId,
+        pressed,
         t: typeof payload.t === "number" ? payload.t : Date.now(),
       });
     });
@@ -407,14 +412,19 @@ export function attachLudexSocketHandlers(io, roomManager) {
       if (!meta || meta.role !== "ctrl" || !meta.slot) return;
       if (!payload || typeof payload.id !== "string") return;
 
+      const cleanId = payload.id.slice(0, 32);
       const x = typeof payload.x === "number" && Number.isFinite(payload.x) ? payload.x : 0;
       const y = typeof payload.y === "number" && Number.isFinite(payload.y) ? payload.y : 0;
+      const cx = Math.max(-1, Math.min(1, x));
+      const cy = Math.max(-1, Math.min(1, y));
+
+      hooks.onAxis?.(meta.roomId, meta.slot, cleanId, cx, cy);
 
       io.to(hostRoomChannel(meta.roomId)).emit("input:axis", {
         slot: meta.slot,
-        id: payload.id.slice(0, 32),
-        x: Math.max(-1, Math.min(1, x)),
-        y: Math.max(-1, Math.min(1, y)),
+        id: cleanId,
+        x: cx,
+        y: cy,
         t: typeof payload.t === "number" ? payload.t : Date.now(),
       });
     });
@@ -436,6 +446,8 @@ export function attachLudexSocketHandlers(io, roomManager) {
     socket.on("input:reset", () => {
       const meta = roomManager.getSocketMeta(socket.id);
       if (!meta || meta.role !== "ctrl" || !meta.slot) return;
+
+      hooks.onReset?.(meta.roomId, meta.slot);
 
       io.to(hostRoomChannel(meta.roomId)).emit("input:reset", {
         slot: meta.slot,
@@ -509,12 +521,14 @@ export function attachLudexSocketHandlers(io, roomManager) {
     });
 
     socket.on("disconnect", () => {
-      const result = roomManager.disconnectSocket(socket.id, (roomId, _slot, nextPresence) => {
+      const result = roomManager.disconnectSocket(socket.id, (roomId, expiredSlot, nextPresence) => {
+        hooks.onSlotDisconnect?.(roomId, expiredSlot);
         broadcastPresence(roomId, nextPresence);
       });
       if (!result) return;
 
       if (result.role === "ctrl" && result.slot) {
+        hooks.onReset?.(result.roomId, result.slot);
         io.to(hostRoomChannel(result.roomId)).emit("input:reset", {
           slot: result.slot,
         });

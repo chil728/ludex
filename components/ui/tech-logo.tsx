@@ -6,6 +6,7 @@ import expressLogo from "@/assets/logos/technologies/express.svg";
 import socketioLogo from "@/assets/logos/technologies/socketdotio.svg";
 import websocketLogo from "@/assets/logos/technologies/websocket.svg";
 import opensslLogo from "@/assets/logos/technologies/openssl.svg";
+import pythonLogo from "@/assets/logos/technologies/python.svg";
 import nextjsLogo from "@/assets/logos/technologies/nextjs.svg";
 import reactLogo from "@/assets/logos/technologies/react.svg";
 import typescriptLogo from "@/assets/logos/technologies/typescript.svg";
@@ -70,6 +71,11 @@ export const TECH_LOGOS = {
     lightPlate: true,
     wordmark: true,
   },
+  python: {
+    name: "Python",
+    role: "Runs the Windows OS input bridge for virtual Xbox 360 (ViGEmBus) and Win32 SendInput.",
+    src: resolveSrc(pythonLogo as AssetSrc),
+  },
   nextjs: {
     name: "Next.js",
     role: "Powers the application shell and component library routes.",
@@ -118,7 +124,7 @@ export const TECH_LOGOS = {
   },
   windows: {
     name: "Windows",
-    role: "Runs the local host console, browser SDK, and optional HID bridge.",
+    role: "Runs the host console, virtual Xbox 360 (ViGEmBus) controllers, and Win32 SendInput bridge.",
     src: resolveSrc(windowsLogo as AssetSrc),
   },
   linux: {

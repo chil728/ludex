@@ -15,6 +15,7 @@ export async function GET() {
   return NextResponse.json(
     {
       ok: true,
+      relayActive: Boolean(liveRuntime?.roomManager),
       uptime,
       rooms: liveRuntime?.roomManager?.getSummary() ?? [],
       httpsReady: Boolean(liveRuntime?.httpsReady),
