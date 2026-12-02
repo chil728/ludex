@@ -96,13 +96,13 @@ sequenceDiagram
 | --- | --- | --- |
 | `/` | `GET` | Product landing page and interactive hardware controller |
 | `/console` | `GET` | Host Console profile library |
-| `/console/:id` | `GET` | Visual Deck Workbench, inspector, and PC Input bridge control |
+| `/console/:id` | `GET` | Visual Deck Workbench, inspector, and input bridge control |
 | `/c` | `GET` | Phone Controller (`room = LOCAL`) |
 | `/c/:room` | `GET` | Phone Controller (scoped room) |
 | `/ui` | `GET` | Component workbench |
 | `/api/pair` | `GET` | Pairing JSON `{ url, httpUrl, httpsUrl, room, ip, candidates, port, httpPort, httpsPort, httpsReady, protocol, qr }` |
 | `/api/health` | `GET` | Health JSON `{ ok, relayActive, uptime, rooms, httpsReady, httpPort, httpsPort, lanIp }` |
-| `/api/bridge` | `GET`, `POST` | Inspect driver readiness (`ViGEmBus`, `vgamepad`, `SendInput`) or switch OS bridge mode (`off`, `xbox`, `kbm`) |
+| `/api/bridge` | `GET`, `POST` | Inspect bridge readiness, select an output, or pair [Android TV](ANDROID-TV.md) |
 | `/api/profiles` | `GET`, `POST` | List or create local JSON profiles in `profiles/` |
 | `/api/profiles/:id` | `GET`, `PATCH`, `DELETE` | Read, update, or delete a deck profile |
 | `/api/profiles/:id/duplicate` | `POST` | Duplicate a deck profile |

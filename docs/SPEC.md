@@ -38,7 +38,7 @@
 
 ### Windows OS Input Bridge
 - Managed directly by the LAN relay server (`server/bridge.mjs`) over low-latency newline-delimited JSON stdio IPC to `server/bridge_worker.py`, active even when the Host browser window is minimized or a game is fullscreen
-- Controlled live from the Host Workbench (`PC Input`) or `GET/POST /api/bridge` with modes `off`, `xbox`, and `kbm`, scoped to a specific room code or all rooms (`*`)
+- Controlled from **Input** in the Host Workbench or `GET/POST /api/bridge`. Windows output can listen to a specific room or all rooms. [Android TV output](ANDROID-TV.md) is bound to one room.
 - **`xbox` mode (Universal Controller — Steam, Epic, Xbox App, emulators, Chrome/Edge HTML5 Gamepad API):** Emulates up to four native Xbox 360 (`XInput`) controllers (`P1`–`P4`) via `vgamepad` and the Windows **ViGEmBus** driver, mapping both Xbox (`ABXY`) and PlayStation (`Cross`/`Circle`/`Square`/`Triangle`) labels and relaying game force-feedback rumble back to phones via `fb:haptic`
 - **`kbm` mode (Zero-Driver Keyboard & Mouse — Minecraft Java and keyboard-only web games):** Emits Win32 `SendInput` Set-1 hardware scan codes (DirectInput/LWJGL compatible) and smooth relative mouse deltas (`MOUSEEVENTF_MOVE`) with automatic key and mouse-button release on blur, disconnect, or mode switch
 

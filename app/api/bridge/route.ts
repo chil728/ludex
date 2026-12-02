@@ -14,9 +14,11 @@ function offlineStatus() {
       vgamepadInstalled: false,
       vigemReady: false,
       kbmReady: false,
-      error: "Start the Ludex relay server with npm run dev to use the PC input bridge.",
+      androidTvInstalled: false,
+      error: "Start the Ludex relay server with npm run dev to use the input bridge.",
     },
-    lastError: "Start the Ludex relay server with npm run dev to use the PC input bridge.",
+    lastError: "Start the Ludex relay server with npm run dev to use the input bridge.",
+    androidTv: null,
   };
 }
 

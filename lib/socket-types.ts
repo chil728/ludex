@@ -72,13 +72,14 @@ export interface PairApiResponse {
   qr: string;
 }
 
-export type BridgeMode = "off" | "xbox" | "kbm";
+export type BridgeMode = "off" | "xbox" | "kbm" | "androidtv";
 
 export interface BridgeCapabilities {
   python: boolean;
   vgamepadInstalled: boolean;
   vigemReady: boolean;
   kbmReady: boolean;
+  androidTvInstalled: boolean;
   error: string | null;
 }
 
@@ -89,4 +90,9 @@ export interface BridgeStatus {
   activeSlots: string[];
   capabilities: BridgeCapabilities;
   lastError: string | null;
+  androidTv: {
+    host: string;
+    state: "connecting" | "needs_code" | "pairing" | "connected" | "reconnecting" | "error";
+    message: string | null;
+  } | null;
 }

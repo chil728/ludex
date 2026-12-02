@@ -13,6 +13,7 @@ import ctypes
 from ctypes import wintypes
 import json
 import math
+from importlib.util import find_spec
 import sys
 import threading
 import time
@@ -57,6 +58,7 @@ def check_capabilities() -> dict:
         "vgamepadInstalled": HAS_VGAMEPAD,
         "vigemReady": vigem_ready,
         "kbmReady": IS_WINDOWS,
+        "androidTvInstalled": find_spec("androidtvremote2") is not None,
         "error": vigem_error,
     }
 

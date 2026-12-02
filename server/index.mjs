@@ -1,11 +1,12 @@
 import fs from "node:fs";
 import http from "node:http";
 import https from "node:https";
+import { isIP } from "node:net";
 import path from "node:path";
 import next from "next";
 import QRCode from "qrcode";
 import { Server as SocketIOServer } from "socket.io";
-import { OsBridgeManager } from "./bridge.mjs";
+import { isLocalBridgeRequest, OsBridgeManager } from "./bridge.mjs";
 import { ensureLocalTlsCert } from "./cert.mjs";
 import { getLanCandidates, getPrimaryLanIp } from "./net.mjs";
 import {
@@ -103,7 +104,9 @@ async function start() {
         if (parsed.searchParams.get("refresh") === "1") {
           bridge.probeCapabilities();
         }
-        sendJson(res, 200, bridge.getStatus());
+        const status = bridge.getStatus();
+        if (!isLocalBridgeRequest(req, parsed.hostname)) status.androidTv = null;
+        sendJson(res, 200, status);
         return;
       }
 
@@ -116,22 +119,54 @@ async function start() {
           return;
         }
 
+        if (!body || typeof body !== "object" || Array.isArray(body)) {
+          sendJson(res, 400, { error: "Expected an object in the request body." });
+          return;
+        }
+
+        const localBridgeRequest = isLocalBridgeRequest(req, parsed.hostname);
+
         if (body.action === "check") {
           bridge.probeCapabilities();
+          const status = bridge.getStatus();
+          if (!localBridgeRequest) status.androidTv = null;
+          sendJson(res, 200, status);
+          return;
+        }
+
+        if ((body.action === "tv:code" || body.mode === "androidtv" || bridge.androidTv) && !localBridgeRequest) {
+          sendJson(res, 403, { error: "Open Ludex on localhost to configure Android TV." });
+          return;
+        }
+
+        if (body.action === "tv:code") {
+          const code = typeof body.code === "string" ? body.code.trim().toUpperCase() : "";
+          if (!/^[0-9A-F]{6}$/.test(code)) {
+            sendJson(res, 400, { error: "Enter the six-character code shown on the TV." });
+            return;
+          }
+          if (!bridge.submitTvCode(body.room, code)) {
+            sendJson(res, 409, { error: "There is no Android TV pairing request for this room." });
+            return;
+          }
           sendJson(res, 200, bridge.getStatus());
           return;
         }
 
-        const nextMode =
-          body.mode === "xbox" || body.mode === "kbm" || body.mode === "off"
-            ? body.mode
-            : null;
-        if (!nextMode) {
-          sendJson(res, 400, { error: "Mode must be 'off', 'xbox', or 'kbm'" });
+        const nextMode = body.mode;
+        if (!["off", "xbox", "kbm", "androidtv"].includes(nextMode)) {
+          sendJson(res, 400, { error: "Choose a supported input bridge mode." });
           return;
         }
 
-        const status = await bridge.configure(nextMode, body.room);
+        const host = typeof body.host === "string" ? body.host.trim() : "";
+        if (nextMode === "androidtv" && (!isIP(host) || typeof body.room !== "string" ||
+            !/^[A-Z0-9_-]{1,16}$/i.test(body.room.trim()))) {
+          sendJson(res, 400, { error: "Enter a TV IP address and select a Ludex room." });
+          return;
+        }
+
+        const status = await bridge.configure(nextMode, body.room, host);
         sendJson(res, status.lastError && nextMode !== "off" ? 422 : 200, status);
         return;
       }

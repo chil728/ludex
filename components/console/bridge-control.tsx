@@ -8,6 +8,7 @@ import {
   Keyboard,
   Power,
   RefreshCw,
+  Tv,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,14 @@ import type { BridgeMode, BridgeStatus } from "@/lib/socket-types";
 import { cn } from "@/lib/utils";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+const TV_STATUS = {
+  connecting: "Connecting to the TV",
+  needs_code: "Enter the code shown on the TV",
+  pairing: "Checking the pairing code",
+  connected: "Connected to the TV",
+  reconnecting: "Reconnecting to the TV",
+  error: "Could not connect to the TV",
+};
 
 export interface BridgeControlProps {
   roomCode: string;
@@ -26,6 +35,10 @@ export function BridgeControl({ roomCode }: BridgeControlProps) {
   const [status, setStatus] = React.useState<BridgeStatus | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [scope, setScope] = React.useState<"room" | "all">("room");
+  const [tvSelected, setTvSelected] = React.useState(false);
+  const [tvHost, setTvHost] = React.useState<string | null>(null);
+  const [tvCode, setTvCode] = React.useState("");
+  const [requestError, setRequestError] = React.useState<string | null>(null);
   const containerRef = React.useRef<HTMLDivElement | null>(null);
 
   const cleanRoom = roomCode.trim().toUpperCase() || "LOCAL";
@@ -72,62 +85,67 @@ export function BridgeControl({ roomCode }: BridgeControlProps) {
     };
   }, [open, fetchStatus]);
 
-  const applyMode = async (nextMode: BridgeMode, nextScope: "room" | "all" = scope) => {
+  const postBridge = async (request: object) => {
     setBusy(true);
+    setRequestError(null);
     try {
       const res = await fetch("/api/bridge", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          mode: nextMode,
-          room: nextScope === "all" ? "*" : cleanRoom,
-        }),
+        body: JSON.stringify(request),
       });
-      const data = (await res.json()) as BridgeStatus;
+      const data = (await res.json()) as BridgeStatus | { error: string };
+      if ("error" in data) {
+        setRequestError(data.error);
+        return false;
+      }
       setStatus(data);
+      return res.ok;
     } catch {
-      // Ignore network error
+      setRequestError("The Ludex server did not respond. Try again.");
+      return false;
     } finally {
       setBusy(false);
     }
   };
 
-  const handleRecheck = async () => {
-    setBusy(true);
-    try {
-      const res = await fetch("/api/bridge", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "check" }),
-      });
-      if (res.ok) {
-        const data = (await res.json()) as BridgeStatus;
-        setStatus(data);
-      }
-    } catch {
-      // Ignore error
-    } finally {
-      setBusy(false);
-    }
+  const applyMode = (nextMode: Exclude<BridgeMode, "androidtv">, nextScope: "room" | "all" = scope) => {
+    setTvSelected(false);
+    setTvCode("");
+    return postBridge({ mode: nextMode, room: nextScope === "all" ? "*" : cleanRoom });
   };
 
   const handleToggleScope = (nextScope: "room" | "all") => {
     setScope(nextScope);
-    if (status && status.mode !== "off") {
+    if (status && status.mode !== "off" && status.mode !== "androidtv") {
       void applyMode(status.mode, nextScope);
     }
   };
 
   const activeMode: BridgeMode = status?.mode ?? "off";
-  const isActive = activeMode !== "off" && Boolean(status?.running);
+  const tv = status?.room === cleanRoom ? status.androidTv : null;
+  const showTv = tvSelected || activeMode === "androidtv";
+  const isActive = activeMode === "androidtv" ? tv?.state === "connected" :
+    activeMode !== "off" && Boolean(status?.running);
   const caps = status?.capabilities;
+  const tvAddress = tvHost ?? tv?.host ?? "";
+  const pendingTv = tv?.state === "connecting" || tv?.state === "pairing";
+  const errorMessage = requestError || (showTv && tv?.message) || status?.lastError;
+
+  React.useEffect(() => {
+    if (!open || activeMode !== "androidtv" || busy) return;
+    const timer = window.setInterval(() => void fetchStatus(), 800);
+    return () => window.clearInterval(timer);
+  }, [activeMode, busy, fetchStatus, open]);
 
   const buttonLabel =
     activeMode === "xbox"
       ? "Xbox 360"
       : activeMode === "kbm"
         ? "Key + Mouse"
-        : "PC Input";
+        : activeMode === "androidtv"
+          ? "Android TV"
+          : "Input";
 
   return (
     <div ref={containerRef} className="relative">
@@ -137,11 +155,13 @@ export function BridgeControl({ roomCode }: BridgeControlProps) {
         size="sm"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
-        aria-label="Configure Windows virtual controller bridge"
+        aria-label="Configure input output"
         className={cn(isActive && "border-primary text-foreground")}
       >
         {activeMode === "kbm" ? (
           <Keyboard className="size-3.5 text-primary" strokeWidth={1.5} />
+        ) : activeMode === "androidtv" ? (
+          <Tv className="size-3.5" strokeWidth={1.5} />
         ) : (
           <Gamepad2
             className={cn("size-3.5", isActive ? "text-primary" : "text-muted-foreground")}
@@ -158,15 +178,15 @@ export function BridgeControl({ roomCode }: BridgeControlProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 6 }}
             transition={{ duration: 0.16, ease: EASE }}
-            className="absolute top-11 right-0 z-50 w-[340px] rounded-[12px] border border-hairline-strong bg-card p-4 text-card-foreground"
+            className="absolute top-11 right-0 z-50 w-[340px] max-w-[calc(100vw-2rem)] rounded-[12px] border border-hairline-strong bg-card p-4 text-card-foreground"
           >
             {/* Header */}
             <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
               <div className="flex items-center gap-2">
                 <span className="text-sm font-medium text-foreground">
-                  Windows input bridge
+                  Input bridge
                 </span>
-                <Keycap size="sm">{scope === "all" ? "ALL" : cleanRoom}</Keycap>
+                <Keycap size="sm">{scope === "all" && !showTv ? "ALL" : cleanRoom}</Keycap>
               </div>
 
               <div className="flex items-center gap-1">
@@ -175,9 +195,9 @@ export function BridgeControl({ roomCode }: BridgeControlProps) {
                   variant="ghost"
                   size="icon-sm"
                   disabled={busy}
-                  onClick={() => void handleRecheck()}
-                  aria-label="Re-check drivers"
-                  title="Re-check drivers"
+                  onClick={() => void postBridge({ action: "check" })}
+                  aria-label="Re-check dependencies"
+                  title="Re-check dependencies"
                 >
                   <RefreshCw className="size-3.5" strokeWidth={1.5} />
                 </Button>
@@ -196,14 +216,14 @@ export function BridgeControl({ roomCode }: BridgeControlProps) {
             {/* Mode Selector */}
             <div className="mt-3 space-y-2">
               <div className="text-xs text-muted-foreground">Output mode</div>
-              <div className="grid grid-cols-3 gap-1.5 rounded-[8px] border border-border bg-well p-1">
+              <div className="grid grid-cols-2 gap-1 rounded-[8px] border border-border bg-well p-1">
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => void applyMode("off")}
                   className={cn(
                     "inline-flex h-8 items-center justify-center gap-1.5 rounded-[6px] text-xs font-medium transition-colors duration-150",
-                    activeMode === "off"
+                    activeMode === "off" && !showTv
                       ? "bg-card text-foreground"
                       : "text-muted-foreground hover:text-foreground"
                   )}
@@ -217,7 +237,7 @@ export function BridgeControl({ roomCode }: BridgeControlProps) {
                   onClick={() => void applyMode("xbox")}
                   className={cn(
                     "inline-flex h-8 items-center justify-center gap-1.5 rounded-[6px] text-xs font-medium transition-colors duration-150",
-                    activeMode === "xbox"
+                    activeMode === "xbox" && !showTv
                       ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:text-foreground"
                   )}
@@ -231,7 +251,7 @@ export function BridgeControl({ roomCode }: BridgeControlProps) {
                   onClick={() => void applyMode("kbm")}
                   className={cn(
                     "inline-flex h-8 items-center justify-center gap-1.5 rounded-[6px] text-xs font-medium transition-colors duration-150",
-                    activeMode === "kbm"
+                    activeMode === "kbm" && !showTv
                       ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:text-foreground"
                   )}
@@ -239,9 +259,88 @@ export function BridgeControl({ roomCode }: BridgeControlProps) {
                   <Keyboard className="size-3.5" strokeWidth={1.5} />
                   <span>Key + Mouse</span>
                 </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  aria-pressed={showTv}
+                  onClick={() => {
+                    setTvSelected(true);
+                    setRequestError(null);
+                  }}
+                  className={cn(
+                    "inline-flex h-8 items-center justify-center gap-1.5 rounded-[6px] text-xs font-medium transition-colors duration-150",
+                    showTv ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <Tv className="size-3.5" strokeWidth={1.5} />
+                  <span>Android TV</span>
+                </button>
               </div>
             </div>
 
+            {showTv ? (
+              <div className="mt-4 space-y-3 border-t border-border pt-3">
+                <form className="space-y-1" onSubmit={(event) => {
+                  event.preventDefault();
+                  setTvCode("");
+                  void postBridge({ mode: "androidtv", room: cleanRoom, host: tvAddress.trim() });
+                }}>
+                  <label htmlFor="ludex-tv-address" className="block text-xs text-muted-foreground">TV IP address</label>
+                  <div className="flex gap-2">
+                    <input
+                      id="ludex-tv-address"
+                      autoComplete="off"
+                      spellCheck={false}
+                      value={tvAddress}
+                      onChange={(event) => setTvHost(event.target.value)}
+                      className="min-w-0 flex-1 rounded-[8px] border border-border bg-well px-2 font-mono text-xs"
+                    />
+                    <Button type="submit" size="sm" disabled={busy || pendingTv || !tvAddress.trim() || caps?.androidTvInstalled === false}>
+                      {tv?.state === "connected" ? "Reconnect" : tv?.state === "needs_code" ? "Get new code" : "Connect TV"}
+                    </Button>
+                  </div>
+                </form>
+                {caps?.androidTvInstalled === false && (
+                  <p className="text-xs text-muted-foreground">
+                    Run <code className="break-words">python -m pip install -r server/requirements-android-tv.txt</code>, then re-check dependencies.
+                  </p>
+                )}
+                {tv && <p role="status" className="text-xs text-muted-foreground">{TV_STATUS[tv.state]}</p>}
+                {activeMode === "androidtv" && status?.room !== cleanRoom && (
+                  <p className="text-xs text-muted-foreground">The TV input is assigned to room {status?.room}.</p>
+                )}
+                {tv?.state === "needs_code" && (
+                  <form className="space-y-1" onSubmit={(event) => {
+                    event.preventDefault();
+                    void postBridge({ action: "tv:code", room: cleanRoom, code: tvCode });
+                    setTvCode("");
+                  }}>
+                    <label htmlFor="ludex-tv-code" className="block text-xs text-muted-foreground">Pairing code</label>
+                    <div className="flex gap-2">
+                      <input
+                        id="ludex-tv-code"
+                        autoComplete="off"
+                        autoCapitalize="characters"
+                        spellCheck={false}
+                        maxLength={6}
+                        value={tvCode}
+                        onChange={(event) => setTvCode(event.target.value.toUpperCase())}
+                        className="min-w-0 flex-1 rounded-[8px] border border-border bg-well px-2 font-mono text-xs"
+                      />
+                      <Button type="submit" size="sm" disabled={busy || !/^[0-9A-F]{6}$/.test(tvCode)}>Pair TV</Button>
+                    </div>
+                  </form>
+                )}
+                <dl className="grid grid-cols-2 gap-x-2 gap-y-1 border-t border-border pt-3 text-xs">
+                  <dt className="text-muted-foreground">D-pad or left stick</dt><dd>Navigate</dd>
+                  <dt className="text-muted-foreground">A / Cross</dt><dd>Confirm</dd>
+                  <dt className="text-muted-foreground">B / Circle</dt><dd>Back</dd>
+                  <dt className="text-muted-foreground">Select / Share</dt><dd>Home</dd>
+                  <dt className="text-muted-foreground">Start / Options</dt><dd>Play / pause</dd>
+                </dl>
+              </div>
+            ) : (
+            <>
             {/* Room Scope */}
             <div className="mt-3 flex items-center justify-between gap-2 text-xs">
               <span className="text-muted-foreground">Listen scope</span>
@@ -307,12 +406,6 @@ export function BridgeControl({ roomCode }: BridgeControlProps) {
               </div>
             </div>
 
-            {status?.lastError && (
-              <p className="mt-3 rounded-[8px] border border-hairline-strong bg-well px-3 py-2 text-xs leading-relaxed text-muted-foreground">
-                {status.lastError}
-              </p>
-            )}
-
             {/* Mode Summary */}
             <div className="mt-3 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
               {activeMode === "xbox" ? (
@@ -329,6 +422,13 @@ export function BridgeControl({ roomCode }: BridgeControlProps) {
                 </span>
               )}
             </div>
+            </>
+            )}
+            {errorMessage && (
+              <p role="alert" className="mt-3 border-t border-border pt-3 text-xs leading-relaxed text-foreground">
+                {errorMessage}
+              </p>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

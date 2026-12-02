@@ -21,7 +21,7 @@ Turn any phone on your Wi-Fi network into a low-latency wireless game controller
 
 <br />
 
-[Overview](#overview) | [Quick Start](#quick-start) | [Usage](#usage) | [Architecture](#architecture) | [Stack](#tech-stack-and-platforms) | [Troubleshooting](#troubleshooting) | [License](#license)
+[Overview](#overview) | [Quick Start](#quick-start) | [User Guide](docs/USER-GUIDE.md) | [Usage](#usage) | [Architecture](#architecture) | [Stack](#tech-stack-and-platforms) | [Troubleshooting](#troubleshooting) | [License](#license)
 
 </div>
 
@@ -33,13 +33,14 @@ Turn any phone on your Wi-Fi network into a low-latency wireless game controller
 
 ## Overview
 
-Ludex runs an integrated local Next.js and Socket.IO relay server on your computer so smartphones on the same Wi-Fi network act as responsive gamepads without cloud relays or app-store installs. Design custom button layouts in the desktop Workbench, pair up to four phones (`P1` to `P4`) by scanning a LAN QR code, and route inputs directly into Windows games or HTML5 browser games through the built-in OS Input Bridge.
+Ludex runs an integrated local Next.js and Socket.IO relay server on your computer so smartphones on the same Wi-Fi network act as responsive gamepads without cloud relays or app-store installs. Design custom button layouts in the desktop Workbench, pair up to four phones (`P1` to `P4`) by scanning a LAN QR code, and send inputs to Windows and browser games or navigate a compatible Android TV or Google TV device.
 
 | Capability | Details |
 | --- | --- |
 | **Visual Deck Workbench** | Drag, resize, and bind analog sticks, D-pads, face clusters, triggers, and touchpads to fit your phone screen. Layouts save as portable JSON files in `profiles/` and push directly to connected phones without reloading. |
 | **Local Wi-Fi Pairing** | Automatic non-virtual LAN IPv4 discovery, scannable QR pairing, local OpenSSL HTTPS (`:8443`) for motion sensors and WakeLock, HTTP (`:3000`) fallback, and a `5s` disconnect grace timer across slots `P1` to `P4`. |
 | **Windows OS Input Bridge** | Switch live between virtual **Xbox 360 (`XInput`)** controllers (with force-feedback rumble relayed back to phone haptics) and zero-driver **Key + Mouse (`SendInput`)** hardware scan codes for keyboard-only games. |
+| **Android TV Remote** | Use the phone deck to navigate menus, return Home, and play or pause media on devices with Android TV Remote Service. |
 | **Measured Telemetry** | Live per-slot round-trip latency probes, active input readouts, analog axis deflection bars, and an immediate `F9` pause and release hotkey on the host keyboard. |
 
 <br />
@@ -62,7 +63,7 @@ Ludex runs an integrated local Next.js and Socket.IO relay server on your comput
 | --- | --- | --- |
 | **Node.js & npm** | `22.x` or newer | Required for the local Next.js + Socket.IO server |
 | **OpenSSL** | Bundled with Git for Windows / MSYS2 | Automatic local LAN HTTPS certificate generation |
-| **Python 3** | `3.10` or newer (Windows) | Optional; required for the Windows PC Input Bridge |
+| **Python 3** | `3.10` or newer | Required for Windows input and Android TV output |
 | **Shared Wi-Fi** | Same LAN subnet without client isolation | Required for phone-to-PC pairing |
 
 ### Install and Run
@@ -101,6 +102,15 @@ npm test
 python -m pip install vgamepad
 ```
 
+### Connect Android TV or Google TV
+
+1. Choose an Android TV or Google TV device with Android TV Remote Service. For a test without a physical box, follow the [Android Studio and emulator setup](docs/USER-GUIDE.md#使用-android-tv-模擬器) and use `127.0.0.1` as the TV address.
+2. On the computer, run `python -m pip install -r server/requirements-android-tv.txt` from the Ludex folder. Start Ludex with `start.bat` or `npm run dev`.
+3. Open the [local console](http://localhost:3000/console) on that computer, open a deck, and choose **Input → Android TV**. Enter the TV address and select **Connect TV**. For first-time pairing, enter the six-character code shown on the TV and select **Pair TV**.
+4. Once the panel shows **Connected to the TV**, select **Connect** in the same Workbench and scan the Ludex QR code from your phone. Test the D-pad, confirm and back buttons, Home, and play/pause from the phone browser.
+
+See the [User Guide](docs/USER-GUIDE.md) for Windows setup, emulator port forwarding, button mappings, and troubleshooting.
+
 ---
 
 ## Usage
@@ -120,7 +130,7 @@ python -m pip install vgamepad
 
 ### 3. Control Installed PC Games and Browser Games
 
-1. Click **PC Input** beside **Connect** in the Workbench header.
+1. Click **Input** beside **Connect** in the Workbench header.
 2. Select the output mode that matches your target game:
 
 | Bridge Mode | Supported Targets | Setup Requirement |
@@ -158,12 +168,12 @@ python -m pip install vgamepad
 | --- | --- | --- |
 | `/` | `GET` | Product landing page and interactive hardware controller bench |
 | `/console` | `GET` | Host Console profile library |
-| `/console/:id` | `GET` | Visual Deck Workbench, inspector, and PC Input bridge controls |
+| `/console/:id` | `GET` | Visual Deck Workbench, inspector, and input bridge controls |
 | `/c` and `/c/:room` | `GET` | Mobile Phone Controller (`LOCAL` or custom room code) |
 | `/ui` | `GET` | Component library workbench |
 | `/api/pair` | `GET` | Detected LAN IPs, HTTP/HTTPS pairing URLs, and QR payload |
 | `/api/health` | `GET` | Relay uptime, active rooms, TLS readiness, and port status |
-| `/api/bridge` | `GET`, `POST` | Probe driver availability or switch OS bridge mode (`off`, `xbox`, `kbm`) |
+| `/api/bridge` | `GET`, `POST` | Inspect bridge readiness, select an output, or pair Android TV |
 | `/api/profiles` | `GET`, `POST` | List or create local JSON profiles stored in `profiles/` |
 | `/api/profiles/:id` | `GET`, `PATCH`, `DELETE` | Read, update, or delete a saved deck profile |
 | `/api/rooms/:room/profile` | `GET` | Resolve the saved profile bound to a room |
@@ -249,14 +259,16 @@ ludex/
 | --- | --- |
 | **Phone cannot open the LAN URL** | Confirm both devices are on the same Wi-Fi subnet (not a guest network with client isolation) and allow Node.js through Windows Firewall on ports `3000` and `8443`. |
 | **Phone displays `Relay offline`** | Launch Ludex with `npm run dev` or `npm start` so the custom Socket.IO server runs alongside Next.js rather than plain `next dev`. |
-| **Xbox 360 mode reports driver missing** | Run `python -m pip install vgamepad` in PowerShell, accept the ViGEmBus installer prompt, and click **Re-check** inside **PC Input**. |
+| **Xbox 360 mode reports driver missing** | Run `python -m pip install vgamepad` in PowerShell, accept the ViGEmBus installer prompt, and re-check dependencies inside **Input**. |
 
 ---
 
 ## Documentation
 
+- [User Guide](docs/USER-GUIDE.md) — Windows startup, Android TV pairing, and phone controls
 - [docs/SPEC.md](docs/SPEC.md) — Technical specification, stack details, and feature contract
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — System topology, sequence flow, HTTP routes, and Socket.IO event contract
+- [docs/ANDROID-TV.md](docs/ANDROID-TV.md) — Android TV setup, control mappings, and acceptance tests
 - [AGENTS.md](AGENTS.md) — Design tokens, visual direction, and engineering governance
 
 ---
