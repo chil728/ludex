@@ -21,7 +21,7 @@ Turn any phone on your Wi-Fi network into a low-latency wireless game controller
 
 <br />
 
-[Overview](#overview) | [Quick Start](#quick-start) | [User Guide](docs/USER-GUIDE.md) | [Usage](#usage) | [Architecture](#architecture) | [Stack](#tech-stack-and-platforms) | [Troubleshooting](#troubleshooting) | [License](#license)
+[Overview](#overview) | [Quick Start](#quick-start) | [User Guide](docs/USER-GUIDE.en.md) | [Usage](#usage) | [Architecture](#architecture) | [Stack](#tech-stack-and-platforms) | [Troubleshooting](#troubleshooting) | [License](#license)
 
 </div>
 
@@ -104,12 +104,12 @@ python -m pip install vgamepad
 
 ### Connect Android TV or Google TV
 
-1. Choose an Android TV or Google TV device with Android TV Remote Service. For a test without a physical box, follow the [Android Studio and emulator setup](docs/USER-GUIDE.md#使用-android-tv-模擬器) and use `127.0.0.1` as the TV address.
+1. Choose an Android TV or Google TV device with Android TV Remote Service. For a test without a physical box, follow the [Android Studio and emulator setup](docs/USER-GUIDE.en.md#use-the-android-tv-emulator) and use `127.0.0.1` as the TV address.
 2. On the computer, run `python -m pip install -r server/requirements-android-tv.txt` from the Ludex folder. Start Ludex with `start.bat` or `npm run dev`.
 3. Open the [local console](http://localhost:3000/console) on that computer, open a deck, and choose **Input → Android TV**. Enter the TV address and select **Connect TV**. For first-time pairing, enter the six-character code shown on the TV and select **Pair TV**.
 4. Once the panel shows **Connected to the TV**, select **Connect** in the same Workbench and scan the Ludex QR code from your phone. Test the D-pad, confirm and back buttons, Home, and play/pause from the phone browser.
 
-See the [User Guide](docs/USER-GUIDE.md) for Windows setup, emulator port forwarding, button mappings, and troubleshooting.
+See the [User Guide](docs/USER-GUIDE.en.md) for Windows setup, emulator port forwarding, button mappings, and troubleshooting.
 
 ---
 
@@ -265,7 +265,7 @@ ludex/
 
 ## Documentation
 
-- [User Guide](docs/USER-GUIDE.md) — Windows startup, Android TV pairing, and phone controls
+- [User Guide](docs/USER-GUIDE.en.md) — Windows startup, Android TV pairing, and phone controls
 - [docs/SPEC.md](docs/SPEC.md) — Technical specification, stack details, and feature contract
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — System topology, sequence flow, HTTP routes, and Socket.IO event contract
 - [docs/ANDROID-TV.md](docs/ANDROID-TV.md) — Android TV setup, control mappings, and acceptance tests
