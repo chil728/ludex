@@ -9,19 +9,19 @@
 <br />
 <br />
 
-Turn any phone on your Wi-Fi network into a low-latency wireless game controller for installed PC games and browser games.
+Turn any phone on your Wi-Fi network into a customizable low-latency wireless game controller for PC games and browser games.
 
 <br />
 
 ![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-19191B?style=flat-square&labelColor=0F0F10&color=232325)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-19191B?style=flat-square&labelColor=0F0F10&color=232325)
 ![Socket.IO 4](https://img.shields.io/badge/Socket.IO-4-19191B?style=flat-square&labelColor=0F0F10&color=232325)
-![Slots P1-P4](https://img.shields.io/badge/Players-P1--P4-D63F26?style=flat-square&labelColor=0F0F10&color=D63F26)
+![Players P1-P4](https://img.shields.io/badge/Players-P1--P4-D63F26?style=flat-square&labelColor=0F0F10&color=D63F26)
 [![License](https://img.shields.io/badge/License-All%20Rights%20Reserved-19191B?style=flat-square&labelColor=0F0F10&color=232325)](LICENSE)
 
 <br />
 
-[Overview](#overview) | [Quick Start](#quick-start) | [Usage](#usage) | [Architecture](#architecture) | [Stack](#tech-stack-and-platforms) | [Troubleshooting](#troubleshooting) | [License](#license)
+[Features](#features) | [OS & Browser Support](#os-and-browser-support) | [Quick Start](#quick-start) | [Architecture](#architecture) | [License](#license)
 
 </div>
 
@@ -31,43 +31,153 @@ Turn any phone on your Wi-Fi network into a low-latency wireless game controller
   <img src="assets/pictures/hardware/ludex-hero-setup.jpg" alt="Ludex wireless phone controller on a desktop workstation" width="100%" />
 </p>
 
-## Overview
+## Features
 
-Ludex runs an integrated local Next.js and Socket.IO relay server on your computer so smartphones on the same Wi-Fi network act as responsive gamepads without cloud relays or app-store installs. Design custom button layouts in the desktop Workbench, pair up to four phones (`P1` to `P4`) by scanning a LAN QR code, and route inputs directly into Windows games or HTML5 browser games through the built-in OS Input Bridge.
+### Visual Deck Builder & Modular Hardware Controls
 
-| Capability | Details |
-| --- | --- |
-| **Visual Deck Workbench** | Drag, resize, and bind analog sticks, D-pads, face clusters, triggers, and touchpads to fit your phone screen. Layouts save as portable JSON files in `profiles/` and push directly to connected phones without reloading. |
-| **Local Wi-Fi Pairing** | Automatic non-virtual LAN IPv4 discovery, scannable QR pairing, local OpenSSL HTTPS (`:8443`) for motion sensors and WakeLock, HTTP (`:3000`) fallback, and a `5s` disconnect grace timer across slots `P1` to `P4`. |
-| **Windows OS Input Bridge** | Switch live between virtual **Xbox 360 (`XInput`)** controllers (with force-feedback rumble relayed back to phone haptics) and zero-driver **Key + Mouse (`SendInput`)** hardware scan codes for keyboard-only games. |
-| **Measured Telemetry** | Live per-slot round-trip latency probes, active input readouts, analog axis deflection bars, and an immediate `F9` pause and release hotkey on the host keyboard. |
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/pictures/ui/controls-showcase-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/pictures/ui/controls-showcase-light.png" />
+    <img src="assets/pictures/ui/controls-showcase-dark.png" alt="Ludex modular hardware controls including analog stick, 8-way D-pad, face cluster, triggers, and touchpad" width="100%" />
+  </picture>
+</p>
 
-<br />
+- **Drag-and-Drop Workbench (`/console`):** Build custom decks from analog sticks, 8-way D-pads, ABXY/marks face clusters, progressive triggers (`L2`/`R2`), shoulder bumpers (`L1`/`R1`), system pills, and capacitive touchpads.
+- **Starter Presets & Local Profiles:** Start from `Dual Stick`, `Gamepad`, `Arcade`, `Motion`, or a blank canvas. Decks save locally in `profiles/` (created automatically on first run) and hot-reload straight onto paired phones without refreshing.
+- **Multi-Touch & Motion Capture:** Built on `PointerEvents` with `setPointerCapture`, `60–100 Hz` analog axis rate capping, optional gyroscope/IMU streaming, screen wake lock, and collapsible fullscreen controls.
+
+---
+
+### Interactive Bench, Telemetry & OS Input Bridge
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/pictures/ui/controller-stage-dark.png" />
     <source media="(prefers-color-scheme: light)" srcset="assets/pictures/ui/controller-stage-light.png" />
-    <img src="assets/pictures/ui/controller-stage-dark.png" alt="Ludex interactive hardware controller bench and telemetry panel" width="100%" />
+    <img src="assets/pictures/ui/controller-stage-dark.png" alt="Ludex interactive hardware controller bench with P1 to P4 slots and live telemetry" width="100%" />
   </picture>
 </p>
+
+- **Native PC & Browser Game Control (`PC Input`):** Route phone inputs directly into installed desktop games and browser games—even when the Host window is minimized.
+- **Two Output Modes:**
+  - **Xbox 360 (`XInput`, Windows):** Emulates up to four virtual Xbox 360 gamepads (`P1`–`P4`) for Steam, Xbox App, Epic Games, emulators, and Chrome/Edge HTML5 Gamepad API games, forwarding game rumble back to phone vibration.
+  - **Key + Mouse (Windows & macOS):** Zero extra drivers or Python packages—maps left stick to `WASD`, right stick/touchpad to mouse look, `A` to `Space`, `L2`/`R2` to right/left click, and `L1`/`R1` to scroll for Minecraft Java and keyboard web games.
+- **Safety Pause & Live Telemetry:** Press **`F9`** anytime on your keyboard to pause input and release all held keys, sticks, and buttons.
+
+---
+
+### Zero-Cloud Wi-Fi Pairing & Multi-Player Slots
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/pictures/ui/pairing-workflow-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/pictures/ui/pairing-workflow-light.png" />
+    <img src="assets/pictures/ui/pairing-workflow-dark.png" alt="Ludex local Wi-Fi QR pairing flow for players P1 to P4" width="100%" />
+  </picture>
+</p>
+
+- **Scan and Play (`/c/:room`):** Auto-detects your non-virtual Wi-Fi/Ethernet IPv4 address and generates a scannable LAN QR code—no mobile app install or external cloud server.
+- **Local HTTPS & HTTP Dual Stack:** Automatically provisions a self-signed local OpenSSL certificate on `:8443` (required by mobile browsers for motion sensors and WakeLock), with `:3000` HTTP fallback for instant touch-only pairing.
+- **1 to 4 Players (`P1`–`P4`):** Room-scoped WebSocket sessions with a `5s` disconnect grace timer so brief Wi-Fi drops reclaim the same player slot.
+
+---
+
+## OS and Browser Support
+
+### Host Computer & OS Input Bridge
+
+<table>
+  <thead>
+    <tr>
+      <th align="left">Host OS</th>
+      <th align="center">LAN Server &amp; Workbench</th>
+      <th align="center">Xbox 360 (<code>XInput</code> + Rumble)</th>
+      <th align="center">Key + Mouse Bridge</th>
+      <th align="center">Quick Launcher</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <img src="assets/logos/platforms/windows.svg" alt="Windows" width="18" align="absmiddle" />&nbsp; <strong>Windows</strong>
+      </td>
+      <td align="center">Supported</td>
+      <td align="center">Supported<br /><sub><code>pip install vgamepad</code> + ViGEmBus</sub></td>
+      <td align="center">Zero-driver<br /><sub>Win32 <code>SendInput</code></sub></td>
+      <td align="center"><a href="start.bat"><code>start.bat</code></a></td>
+    </tr>
+    <tr>
+      <td>
+        <img src="assets/logos/platforms/apple.svg" alt="macOS" width="18" align="absmiddle" />&nbsp; <strong>macOS</strong>
+      </td>
+      <td align="center">Supported</td>
+      <td align="center">Windows only<br /><sub><code>vgamepad</code> has no macOS driver</sub></td>
+      <td align="center">Zero-package<br /><sub>CoreGraphics + Accessibility</sub></td>
+      <td align="center"><a href="start.command"><code>start.command</code></a></td>
+    </tr>
+    <tr>
+      <td>
+        <img src="assets/logos/platforms/linux-tux.svg" alt="Linux" width="18" align="absmiddle" />&nbsp; <strong>Linux</strong>
+      </td>
+      <td align="center">Supported</td>
+      <td align="center">Windows only</td>
+      <td align="center">Browser telemetry only</td>
+      <td align="center"><code>npm run dev</code></td>
+    </tr>
+  </tbody>
+</table>
+
+### Phone Controllers & Browsers
+
+<table>
+  <thead>
+    <tr>
+      <th align="left">Client / Browser</th>
+      <th align="center">Multi-Touch Deck</th>
+      <th align="center">Motion Sensors (IMU)</th>
+      <th align="center">Fullscreen &amp; WakeLock</th>
+      <th align="center">Haptics / Gamepad API</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <img src="assets/logos/platforms/android.svg" alt="Android" width="18" align="absmiddle" />&nbsp;
+        <img src="assets/logos/platforms/chrome.svg" alt="Chrome" width="18" align="absmiddle" />&nbsp; <strong>Android Chrome</strong>
+      </td>
+      <td align="center">Full multi-touch</td>
+      <td align="center">Supported (HTTPS <code>:8443</code>)</td>
+      <td align="center">Native Fullscreen + WakeLock</td>
+      <td align="center">Touch haptics + Xbox rumble</td>
+    </tr>
+    <tr>
+      <td>
+        <img src="assets/logos/platforms/apple.svg" alt="iOS" width="18" align="absmiddle" />&nbsp;
+        <img src="assets/logos/platforms/safari.svg" alt="Safari" width="18" align="absmiddle" />&nbsp; <strong>iOS Safari</strong>
+      </td>
+      <td align="center">Full multi-touch</td>
+      <td align="center">Supported (HTTPS <code>:8443</code>)</td>
+      <td align="center">Collapsible bar + WakeLock</td>
+      <td align="center">Web Vibration limited by iOS</td>
+    </tr>
+    <tr>
+      <td>
+        <img src="assets/logos/platforms/chrome.svg" alt="Desktop Chrome" width="18" align="absmiddle" />&nbsp; <strong>Desktop Chrome / Edge</strong>
+      </td>
+      <td align="center">Host Console &amp; Workbench</td>
+      <td align="center">—</td>
+      <td align="center">Desktop view</td>
+      <td align="center">HTML5 Gamepad API (via Windows Xbox 360) &amp; WASD web games</td>
+    </tr>
+  </tbody>
+</table>
 
 ---
 
 ## Quick Start
 
-### Prerequisites
-
-| Requirement | Version / Notes | Scope |
-| --- | --- | --- |
-| **Node.js & npm** | `22.x` or newer | Required for the local Next.js + Socket.IO server |
-| **OpenSSL** | Bundled with Git for Windows / MSYS2 | Automatic local LAN HTTPS certificate generation |
-| **Python 3** | `3.10` or newer (Windows) | Optional; required for the Windows PC Input Bridge |
-| **Shared Wi-Fi** | Same LAN subnet without client isolation | Required for phone-to-PC pairing |
-
-### Install and Run
-
-Clone the repository and install dependencies cleanly from the lockfile:
+Requires **Node.js 22+**, **Python 3.10+** (for `PC Input`), and PC + phone on the same Wi-Fi network.
 
 ```bash
 git clone https://github.com/chil728/ludex.git
@@ -76,188 +186,46 @@ npm ci
 npm run dev
 ```
 
-On **Windows**, you can also double-click [`start.bat`](start.bat) after downloading the repository to install dependencies automatically, start the LAN server, and open `http://localhost:3000/console`.
+- **One-click launch:** Double-click [`start.bat`](start.bat) on **Windows** or [`start.command`](start.command) on **macOS** to install dependencies, launch the relay, and open `http://localhost:3000/console`.
+- **Windows Xbox 360 mode (optional):** Run `python -m pip install vgamepad` once and accept the ViGEmBus driver prompt.
+- **macOS Key + Mouse mode:** Enable Terminal (or your IDE) under **System Settings -> Privacy & Security -> Accessibility**, and allow Local Network access if prompted.
+- **Production build & tests:** `npm run build && npm start` | `npm test`.
 
-For a compiled production server on your local network:
-
-```bash
-npm ci
-npm run build
-npm start
-```
-
-Run the unit and Socket.IO test suite:
-
-```bash
-npm test
-```
-
-### Optional: Virtual Xbox 360 Controller (Windows)
-
-- **Key + Mouse mode** works out of the box on Windows with no extra packages or drivers.
-- **Xbox 360 mode** requires a one-time interactive install of Python `vgamepad`, which also installs the **ViGEmBus** virtual controller driver (accept the Windows UAC prompt during setup):
-
-```powershell
-python -m pip install vgamepad
-```
-
----
-
-## Usage
-
-### 1. Create or Customize a Controller Deck
-
-1. Open `http://localhost:3000/console` on your computer.
-2. Choose a starter template (`dual`, `gamepad`, `arcade`, `motion`) or open an existing deck in the **Workbench** (`/console/<profile-id>`).
-3. Arrange, resize, and configure controls inside the phone frame, then click **Save**. Updates sync immediately to paired phones via `ctrl:profile`.
-
-### 2. Pair Your Phone Over Wi-Fi
-
-1. Click **Connect** in the Console or Workbench top bar to display the room QR code.
-2. Scan the QR code with your phone camera, or open the printed LAN address in Safari or Chrome.
-3. On the first HTTPS connection (`:8443`), accept the local self-signed certificate warning once (**Advanced** -> **Proceed**). For touch-only sessions without a certificate prompt, switch to **HTTP (3000)** under **Host settings**.
-4. Each phone automatically claims the next open slot (`P1` to `P4`). Tap the top status strip on your phone anytime to switch themes, toggle fullscreen, change decks, enable motion sensors, or return to the Console.
-
-### 3. Control Installed PC Games and Browser Games
-
-1. Click **PC Input** beside **Connect** in the Workbench header.
-2. Select the output mode that matches your target game:
-
-| Bridge Mode | Supported Targets | Setup Requirement |
+| Step | Action | Result |
 | --- | --- | --- |
-| **Xbox 360 (`xbox`)** | Steam, Xbox App, Epic Games, emulators, and Chrome/Edge browser games (HTML5 Gamepad API) | `python -m pip install vgamepad` + ViGEmBus driver |
-| **Key + Mouse (`kbm`)** | Minecraft Java, WASD web games, and keyboard-only desktop titles | Ready out of the box on Windows (Win32 `SendInput`) |
+| **1. Build Deck** | Open `http://localhost:3000/console` and create or customize a layout | Saves locally in `profiles/` and syncs live to paired phones |
+| **2. Pair Phone** | Click **Connect** and scan the LAN QR code (`:8443` HTTPS or `:3000` HTTP) | Phone claims the next open slot (`P1`–`P4`) in Safari or Chrome |
+| **3. Play** | Click **PC Input**, pick **Xbox 360** or **Key + Mouse**, and focus your game | Phone controls installed PC or browser games (`F9` pauses anytime) |
 
-3. Focus your game window and play from your phone.
-4. Press **`F9`** on your PC keyboard anytime to pause input forwarding and release all held keys, buttons, and sticks so you can safely interact with your desktop (press **`F9`** again to resume).
-
-> **Verify Windows controller detection:** After enabling **Xbox 360** mode, press `Win + R`, run `joy.cpl`, and verify **`Controller (XBOX 360 For Windows)`** responds to phone inputs, or test directly in Chrome/Edge at [hardwaretester.com/gamepad](https://hardwaretester.com/gamepad).
+> **Tip:** To verify Windows Xbox 360 detection, run `joy.cpl` (`Win + R`) or open [hardwaretester.com/gamepad](https://hardwaretester.com/gamepad) in Chrome/Edge. If a phone cannot reach HTTPS on your network, test HTTP-only via `LUDEX_NO_HTTPS=1 npm run dev`.
 
 ---
 
 ## Architecture
 
-### LAN Controller Flow
-
 <p align="center">
   <img src="docs/architecture.svg" alt="Ludex LAN Controller Architecture" width="100%" />
 </p>
 
-### Windows OS Input Bridge
-
 <p align="center">
-  <img src="assets/diagrams/os-bridge-flow.svg" alt="Ludex Windows OS Input Bridge Architecture" width="100%" />
+  <img src="assets/diagrams/os-bridge-flow.svg" alt="Ludex OS Input Bridge Architecture" width="100%" />
 </p>
 
-<details>
-<summary><strong>HTTP Routes &amp; API Reference</strong></summary>
+<p align="center">
+  <img src="assets/logos/technologies/nodejs.svg" alt="Node.js" height="24" />&nbsp;&nbsp;&nbsp;
+  <img src="assets/logos/technologies/nextjs.svg" alt="Next.js" height="24" />&nbsp;&nbsp;&nbsp;
+  <img src="assets/logos/technologies/react.svg" alt="React" height="24" />&nbsp;&nbsp;&nbsp;
+  <img src="assets/logos/technologies/typescript.svg" alt="TypeScript" height="24" />&nbsp;&nbsp;&nbsp;
+  <img src="assets/logos/technologies/tailwindcss.svg" alt="Tailwind CSS" height="24" />&nbsp;&nbsp;&nbsp;
+  <img src="assets/logos/technologies/socketdotio.svg" alt="Socket.IO" height="24" />&nbsp;&nbsp;&nbsp;
+  <img src="assets/logos/technologies/websocket.svg" alt="WebSocket" height="24" />&nbsp;&nbsp;&nbsp;
+  <img src="assets/logos/technologies/openssl.svg" alt="OpenSSL" height="22" />&nbsp;&nbsp;&nbsp;
+  <img src="assets/logos/technologies/python.svg" alt="Python" height="24" />
+</p>
 
-<br />
-
-| Route | Methods | Purpose |
-| --- | --- | --- |
-| `/` | `GET` | Product landing page and interactive hardware controller bench |
-| `/console` | `GET` | Host Console profile library |
-| `/console/:id` | `GET` | Visual Deck Workbench, inspector, and PC Input bridge controls |
-| `/c` and `/c/:room` | `GET` | Mobile Phone Controller (`LOCAL` or custom room code) |
-| `/ui` | `GET` | Component library workbench |
-| `/api/pair` | `GET` | Detected LAN IPs, HTTP/HTTPS pairing URLs, and QR payload |
-| `/api/health` | `GET` | Relay uptime, active rooms, TLS readiness, and port status |
-| `/api/bridge` | `GET`, `POST` | Probe driver availability or switch OS bridge mode (`off`, `xbox`, `kbm`) |
-| `/api/profiles` | `GET`, `POST` | List or create local JSON profiles stored in `profiles/` |
-| `/api/profiles/:id` | `GET`, `PATCH`, `DELETE` | Read, update, or delete a saved deck profile |
-| `/api/rooms/:room/profile` | `GET` | Resolve the saved profile bound to a room |
-
-</details>
-
-<details>
-<summary><strong>Project Directory Layout</strong></summary>
-
-<br />
-
-```text
-ludex/
-├── server/
-│   ├── index.mjs           # Integrated HTTP (3000) + HTTPS (8443) Next.js & Socket.IO server
-│   ├── rooms.mjs           # Room router, P1-P4 slot manager, 5s grace timer, bridge hooks
-│   ├── cert.mjs            # Automatic OpenSSL self-signed LAN TLS certificate generator
-│   ├── net.mjs             # Non-virtual LAN IPv4 adapter discovery
-│   ├── bridge.mjs          # Node.js OS Input Bridge manager (NDJSON stdio IPC)
-│   └── bridge_worker.py    # Windows Xbox 360 (ViGEmBus/vgamepad) & Win32 SendInput worker
-├── app/                    # Next.js App Router pages (/, /console, /c, /ui) and API routes
-├── components/             # Console workbench, tactile controller primitives, landing sections
-├── lib/                    # Profile store, device catalog, starter layouts, host socket hook
-├── profiles/               # Portable user-saved controller deck JSON files
-├── tests/                  # node:test unit and Socket.IO transport tests
-├── docs/                   # Technical specification, architecture contract, and SVG diagrams
-└── assets/                 # Brand marks, social banners, hardware photos, and technology logos
-```
-
-</details>
-
----
-
-## Tech Stack and Platforms
-
-<table>
-  <thead>
-    <tr>
-      <th align="center">Runtime &amp; Web</th>
-      <th align="center">Transport &amp; Security</th>
-      <th align="center">OS Input Bridge</th>
-      <th align="center">Platforms &amp; Browsers</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td align="center">
-        <img src="assets/logos/technologies/nodejs.svg" alt="Node.js" height="24" />&nbsp;&nbsp;
-        <img src="assets/logos/technologies/nextjs.svg" alt="Next.js" height="24" />&nbsp;&nbsp;
-        <img src="assets/logos/technologies/react.svg" alt="React" height="24" />&nbsp;&nbsp;
-        <img src="assets/logos/technologies/typescript.svg" alt="TypeScript" height="24" />&nbsp;&nbsp;
-        <img src="assets/logos/technologies/tailwindcss.svg" alt="Tailwind CSS" height="24" />
-        <br /><sub>Node.js, Next.js 16, React 19, TypeScript, Tailwind CSS 4</sub>
-      </td>
-      <td align="center">
-        <img src="assets/logos/technologies/socketdotio.svg" alt="Socket.IO" height="24" />&nbsp;&nbsp;
-        <img src="assets/logos/technologies/websocket.svg" alt="WebSocket" height="24" />&nbsp;&nbsp;
-        <img src="assets/logos/technologies/openssl.svg" alt="OpenSSL" height="22" />
-        <br /><sub>Socket.IO 4, WebSocket, Local OpenSSL TLS</sub>
-      </td>
-      <td align="center">
-        <img src="assets/logos/technologies/python.svg" alt="Python" height="24" />&nbsp;&nbsp;
-        <img src="assets/logos/platforms/windows.svg" alt="Windows" height="24" />
-        <br /><sub>Python 3, vgamepad (ViGEmBus), Win32 SendInput</sub>
-      </td>
-      <td align="center">
-        <img src="assets/logos/platforms/apple.svg" alt="Apple iOS and macOS" height="22" />&nbsp;&nbsp;
-        <img src="assets/logos/platforms/android.svg" alt="Android" height="22" />&nbsp;&nbsp;
-        <img src="assets/logos/platforms/safari.svg" alt="Safari" height="22" />&nbsp;&nbsp;
-        <img src="assets/logos/platforms/chrome.svg" alt="Chrome" height="22" />&nbsp;&nbsp;
-        <img src="assets/logos/platforms/linux-tux.svg" alt="Linux" height="22" />
-        <br /><sub>iOS, Android, Safari, Chrome, Windows, Linux</sub>
-      </td>
-    </tr>
-  </tbody>
-</table>
-
----
-
-## Troubleshooting
-
-| Symptom | Resolution |
-| --- | --- |
-| **Phone cannot open the LAN URL** | Confirm both devices are on the same Wi-Fi subnet (not a guest network with client isolation) and allow Node.js through Windows Firewall on ports `3000` and `8443`. |
-| **Phone displays `Relay offline`** | Launch Ludex with `npm run dev` or `npm start` so the custom Socket.IO server runs alongside Next.js rather than plain `next dev`. |
-| **Xbox 360 mode reports driver missing** | Run `python -m pip install vgamepad` in PowerShell, accept the ViGEmBus installer prompt, and click **Re-check** inside **PC Input**. |
-
----
-
-## Documentation
-
-- [docs/SPEC.md](docs/SPEC.md) — Technical specification, stack details, and feature contract
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — System topology, sequence flow, HTTP routes, and Socket.IO event contract
-- [AGENTS.md](AGENTS.md) — Design tokens, visual direction, and engineering governance
+<p align="center">
+  Full technical documentation: <a href="docs/SPEC.md">Specification</a> | <a href="docs/ARCHITECTURE.md">Architecture &amp; Event Contract</a> | <a href="AGENTS.md">Design Governance</a>
+</p>
 
 ---
 

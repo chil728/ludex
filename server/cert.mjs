@@ -11,9 +11,30 @@ const WINDOWS_OPENSSL_FALLBACKS = [
   "C:\\Program Files\\OpenSSL-Win64\\bin\\openssl.exe",
 ];
 
+const MACOS_OPENSSL_CANDIDATES = [
+  "/opt/homebrew/opt/openssl@3/bin/openssl",
+  "/usr/local/opt/openssl@3/bin/openssl",
+  "/opt/homebrew/bin/openssl",
+  "/usr/local/bin/openssl",
+  "/usr/bin/openssl",
+];
+
 export function resolveOpenSslBinary() {
   if (process.env.OPENSSL_BIN && fs.existsSync(process.env.OPENSSL_BIN)) {
     return process.env.OPENSSL_BIN;
+  }
+
+  if (process.platform === "darwin") {
+    for (const candidate of MACOS_OPENSSL_CANDIDATES) {
+      if (fs.existsSync(candidate)) {
+        try {
+          execFileSync(candidate, ["version"], { stdio: "ignore" });
+          return candidate;
+        } catch {
+          // Try next macOS OpenSSL candidate
+        }
+      }
+    }
   }
 
   try {
@@ -128,6 +149,7 @@ export function ensureLocalTlsCert(lanIps = [], certsDir = DEFAULT_CERTS_DIR) {
       [
         "req",
         "-x509",
+        "-sha256",
         "-newkey",
         "rsa:2048",
         "-nodes",

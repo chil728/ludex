@@ -10,7 +10,12 @@ const WORKER_PATH = path.join(__dirname, "bridge_worker.py");
 export function resolvePythonBinary() {
   if (process.env.PYTHON_BIN) return process.env.PYTHON_BIN;
 
-  for (const candidate of ["python", "python3", "py"]) {
+  const candidates =
+    process.platform === "win32"
+      ? ["python", "python3", "py"]
+      : ["python3", "python"];
+
+  for (const candidate of candidates) {
     try {
       const args = candidate === "py" ? ["-3", "--version"] : ["--version"];
       execFileSync(candidate, args, { stdio: "ignore", windowsHide: true });
@@ -31,11 +36,14 @@ export class OsBridgeManager {
     this.activeSlots = [];
     this.lastError = null;
     this.pythonBin = resolvePythonBinary();
+    const supportedKbmOs = process.platform === "win32" || process.platform === "darwin";
     this.capabilities = {
       python: Boolean(this.pythonBin),
+      platform: process.platform,
       vgamepadInstalled: false,
       vigemReady: false,
-      kbmReady: process.platform === "win32" && Boolean(this.pythonBin),
+      kbmReady: supportedKbmOs && Boolean(this.pythonBin),
+      accessibilityTrusted: true,
       error: this.pythonBin ? null : "Python 3 was not found on PATH.",
     };
   }
@@ -45,9 +53,11 @@ export class OsBridgeManager {
     if (!this.pythonBin) {
       this.capabilities = {
         python: false,
+        platform: process.platform,
         vgamepadInstalled: false,
         vigemReady: false,
         kbmReady: false,
+        accessibilityTrusted: true,
         error: "Python 3 was not found on PATH.",
       };
       return this.capabilities;
@@ -64,17 +74,22 @@ export class OsBridgeManager {
       const parsed = JSON.parse(lastLine);
       this.capabilities = {
         python: Boolean(parsed.python),
+        platform: typeof parsed.platform === "string" ? parsed.platform : process.platform,
         vgamepadInstalled: Boolean(parsed.vgamepadInstalled),
         vigemReady: Boolean(parsed.vigemReady),
         kbmReady: Boolean(parsed.kbmReady),
+        accessibilityTrusted:
+          typeof parsed.accessibilityTrusted === "boolean" ? parsed.accessibilityTrusted : true,
         error: typeof parsed.error === "string" ? parsed.error : null,
       };
     } catch (error) {
       this.capabilities = {
         python: true,
+        platform: process.platform,
         vgamepadInstalled: false,
         vigemReady: false,
-        kbmReady: process.platform === "win32",
+        kbmReady: process.platform === "win32" || process.platform === "darwin",
+        accessibilityTrusted: true,
         error: error instanceof Error ? error.message : "Failed to inspect bridge environment.",
       };
     }
@@ -149,19 +164,21 @@ export class OsBridgeManager {
     this.probeCapabilities();
 
     if (!this.pythonBin) {
-      this.lastError = "Python 3 is required for the Windows input bridge.";
+      this.lastError = "Python 3 is required for the OS input bridge.";
       return this.getStatus();
     }
 
     if (nextMode === "xbox" && !this.capabilities.vigemReady) {
       this.lastError =
         this.capabilities.error ||
-        "Install ViGEmBus driver and Python vgamepad to enable Xbox 360 mode.";
+        (process.platform === "darwin"
+          ? "Virtual Xbox 360 mode requires Windows (ViGEmBus). Use Key + Mouse on macOS."
+          : "Install ViGEmBus driver and Python vgamepad to enable Xbox 360 mode.");
       return this.getStatus();
     }
 
     if (nextMode === "kbm" && !this.capabilities.kbmReady) {
-      this.lastError = "Keyboard & Mouse SendInput bridge requires Windows.";
+      this.lastError = "Keyboard & Mouse input bridge requires Windows or macOS.";
       return this.getStatus();
     }
 

@@ -1,10 +1,10 @@
 import os from "node:os";
 
 const VIRTUAL_IFACE_PATTERN =
-  /vethernet|wsl|hyper-v|virtual|vmware|vbox|docker|tailscale|zerotier|hamachi|nordlynx|wireguard|bluetooth|loopback|utun|tun\d|tap\d|br-|veth/i;
+  /vethernet|wsl|hyper-v|virtual|vmware|vbox|docker|tailscale|zerotier|hamachi|nordlynx|wireguard|bluetooth|loopback|utun|tun\d|tap\d|br-|veth|awdl|llw|anpi|bridge\d|^ap\d/i;
 
-const WIFI_IFACE_PATTERN = /wi-?fi|wlan|wireless|airport|en0/i;
-const ETHERNET_IFACE_PATTERN = /ethernet|lan|enp|eth\d/i;
+const WIFI_IFACE_PATTERN = /wi-?fi|wlan|wireless|airport|^en0$/i;
+const ETHERNET_IFACE_PATTERN = /ethernet|lan|enp|eth\d|^en[1-9]\d*$/i;
 
 function isPrivateIpv4(ip) {
   if (ip.startsWith("192.168.")) return 3;

@@ -121,6 +121,13 @@ export function BridgeControl({ roomCode }: BridgeControlProps) {
   const activeMode: BridgeMode = status?.mode ?? "off";
   const isActive = activeMode !== "off" && Boolean(status?.running);
   const caps = status?.capabilities;
+  const isMac = caps?.platform === "darwin";
+  const isWindows = !caps?.platform || caps.platform === "win32";
+  const panelTitle = isMac
+    ? "macOS input bridge"
+    : isWindows
+      ? "Windows input bridge"
+      : "PC input bridge";
 
   const buttonLabel =
     activeMode === "xbox"
@@ -137,7 +144,7 @@ export function BridgeControl({ roomCode }: BridgeControlProps) {
         size="sm"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
-        aria-label="Configure Windows virtual controller bridge"
+        aria-label="Configure OS input bridge"
         className={cn(isActive && "border-primary text-foreground")}
       >
         {activeMode === "kbm" ? (
@@ -164,7 +171,7 @@ export function BridgeControl({ roomCode }: BridgeControlProps) {
             <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
               <div className="flex items-center gap-2">
                 <span className="text-sm font-medium text-foreground">
-                  Windows input bridge
+                  {panelTitle}
                 </span>
                 <Keycap size="sm">{scope === "all" ? "ALL" : cleanRoom}</Keycap>
               </div>
@@ -213,13 +220,16 @@ export function BridgeControl({ roomCode }: BridgeControlProps) {
                 </button>
                 <button
                   type="button"
-                  disabled={busy}
+                  disabled={busy || isMac}
+                  title={isMac ? "Virtual Xbox 360 driver requires Windows (ViGEmBus)" : undefined}
                   onClick={() => void applyMode("xbox")}
                   className={cn(
                     "inline-flex h-8 items-center justify-center gap-1.5 rounded-[6px] text-xs font-medium transition-colors duration-150",
                     activeMode === "xbox"
                       ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:text-foreground"
+                      : isMac
+                        ? "cursor-not-allowed text-text-tertiary opacity-50"
+                        : "text-muted-foreground hover:text-foreground"
                   )}
                 >
                   <Gamepad2 className="size-3.5" strokeWidth={1.5} />
@@ -275,37 +285,73 @@ export function BridgeControl({ roomCode }: BridgeControlProps) {
 
             {/* Driver & Runtime Readiness */}
             <div className="mt-3 space-y-1.5 rounded-[8px] border border-border bg-well p-3 text-xs">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-muted-foreground">Xbox 360 driver (ViGEmBus)</span>
-                {caps?.vigemReady ? (
-                  <span className="font-mono text-foreground">Ready</span>
-                ) : (
-                  <a
-                    href="https://github.com/nefarius/ViGEmBus/releases/latest"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
-                  >
-                    <span>Install driver</span>
-                    <ExternalLink className="size-3" strokeWidth={1.5} />
-                  </a>
-                )}
-              </div>
+              {isMac ? (
+                <>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-muted-foreground">macOS Key + Mouse</span>
+                    <span className="font-mono text-foreground">
+                      {caps?.kbmReady ? "Ready" : "Unavailable"}
+                    </span>
+                  </div>
 
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-muted-foreground">Python vgamepad</span>
-                <span className="font-mono text-foreground">
-                  {caps?.vgamepadInstalled ? "Installed" : "Missing"}
-                </span>
-              </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-muted-foreground">Accessibility permission</span>
+                    <span
+                      className={cn(
+                        "font-mono",
+                        caps?.accessibilityTrusted ? "text-foreground" : "text-primary"
+                      )}
+                    >
+                      {caps?.accessibilityTrusted ? "Granted" : "Required"}
+                    </span>
+                  </div>
 
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-muted-foreground">Windows SendInput</span>
-                <span className="font-mono text-foreground">
-                  {caps?.kbmReady ? "Ready" : "Unavailable"}
-                </span>
-              </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-muted-foreground">Xbox 360 (ViGEmBus)</span>
+                    <span className="font-mono text-text-tertiary">Windows only</span>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-muted-foreground">Xbox 360 driver (ViGEmBus)</span>
+                    {caps?.vigemReady ? (
+                      <span className="font-mono text-foreground">Ready</span>
+                    ) : (
+                      <a
+                        href="https://github.com/nefarius/ViGEmBus/releases/latest"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+                      >
+                        <span>Install driver</span>
+                        <ExternalLink className="size-3" strokeWidth={1.5} />
+                      </a>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-muted-foreground">Python vgamepad</span>
+                    <span className="font-mono text-foreground">
+                      {caps?.vgamepadInstalled ? "Installed" : "Missing"}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-muted-foreground">Windows SendInput</span>
+                    <span className="font-mono text-foreground">
+                      {caps?.kbmReady ? "Ready" : "Unavailable"}
+                    </span>
+                  </div>
+                </>
+              )}
             </div>
+
+            {isMac && caps?.accessibilityTrusted === false && (
+              <p className="mt-3 rounded-[8px] border border-hairline-strong bg-well px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+                Allow Terminal (or your IDE) under System Settings -&gt; Privacy &amp; Security -&gt; Accessibility so macOS accepts keyboard and mouse input, then click Re-check.
+              </p>
+            )}
 
             {status?.lastError && (
               <p className="mt-3 rounded-[8px] border border-hairline-strong bg-well px-3 py-2 text-xs leading-relaxed text-muted-foreground">
@@ -321,7 +367,11 @@ export function BridgeControl({ roomCode }: BridgeControlProps) {
                 </span>
               ) : activeMode === "kbm" ? (
                 <span>
-                  LS sends WASD, RS or Touchpad moves the mouse, A presses Space, R2 clicks left, L2 clicks right, and L1/R1 scroll. Press F9 on PC anytime to pause and free the cursor.
+                  LS sends WASD, RS or Touchpad moves the mouse, A presses Space, R2 clicks left, L2 clicks right, and L1/R1 scroll. Press F9 anytime to pause and free the cursor.
+                </span>
+              ) : isMac ? (
+                <span>
+                  Select Key + Mouse to drive macOS games and browser games with native CoreGraphics input (no extra Python packages required).
                 </span>
               ) : (
                 <span>

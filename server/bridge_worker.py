@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """
-Ludex OS Input Bridge Worker (Windows)
+Ludex OS Input Bridge Worker (Windows & macOS)
 
 Reads newline-delimited JSON events from stdin and emits either:
-  - Virtual Xbox 360 controller inputs (XInput via ViGEmBus / vgamepad)
-  - Native Windows hardware Keyboard & Mouse inputs (Win32 SendInput)
+  - Virtual Xbox 360 controller inputs on Windows (XInput via ViGEmBus / vgamepad)
+  - Native hardware Keyboard & Mouse inputs:
+      * Windows: Win32 SendInput (Set-1 hardware scan codes + relative mouse)
+      * macOS: CoreGraphics CGEvent (zero external pip dependencies)
 
 Writes newline-delimited JSON status and haptic rumble events to stdout.
 """
 
 import ctypes
-from ctypes import wintypes
 import json
 import math
 import sys
@@ -18,6 +19,10 @@ import threading
 import time
 
 IS_WINDOWS = sys.platform == "win32"
+IS_MACOS = sys.platform == "darwin"
+
+if IS_WINDOWS:
+    from ctypes import wintypes
 
 try:
     import vgamepad as vg  # type: ignore
@@ -35,37 +40,179 @@ def emit_event(payload: dict) -> None:
         pass
 
 
+# ---------------------------------------------------------------------------
+# macOS CoreGraphics / ApplicationServices Native Bindings (Zero Dependencies)
+# ---------------------------------------------------------------------------
+HAS_MAC_CG = False
+MAC_CG = None
+MAC_CF = None
+MAC_AX = None
+
+if IS_MACOS:
+    try:
+        MAC_CG = ctypes.CDLL("/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics")
+        MAC_CF = ctypes.CDLL("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation")
+        MAC_AX = ctypes.CDLL(
+            "/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices"
+        )
+
+        class CGPoint(ctypes.Structure):
+            _fields_ = [("x", ctypes.c_double), ("y", ctypes.c_double)]
+
+        class CGRect(ctypes.Structure):
+            _fields_ = [("origin", CGPoint), ("size", CGPoint)]
+
+        MAC_CF.CFRelease.argtypes = (ctypes.c_void_p,)
+        MAC_CF.CFRelease.restype = None
+
+        MAC_AX.AXIsProcessTrusted.argtypes = ()
+        MAC_AX.AXIsProcessTrusted.restype = ctypes.c_bool
+
+        MAC_CG.CGEventCreate.argtypes = (ctypes.c_void_p,)
+        MAC_CG.CGEventCreate.restype = ctypes.c_void_p
+
+        MAC_CG.CGEventGetLocation.argtypes = (ctypes.c_void_p,)
+        MAC_CG.CGEventGetLocation.restype = CGPoint
+
+        MAC_CG.CGMainDisplayID.argtypes = ()
+        MAC_CG.CGMainDisplayID.restype = ctypes.c_uint32
+
+        MAC_CG.CGDisplayBounds.argtypes = (ctypes.c_uint32,)
+        MAC_CG.CGDisplayBounds.restype = CGRect
+
+        MAC_CG.CGEventCreateKeyboardEvent.argtypes = (
+            ctypes.c_void_p,
+            ctypes.c_uint16,
+            ctypes.c_bool,
+        )
+        MAC_CG.CGEventCreateKeyboardEvent.restype = ctypes.c_void_p
+
+        MAC_CG.CGEventSetFlags.argtypes = (ctypes.c_void_p, ctypes.c_uint64)
+        MAC_CG.CGEventSetFlags.restype = None
+
+        MAC_CG.CGEventCreateMouseEvent.argtypes = (
+            ctypes.c_void_p,
+            ctypes.c_uint32,
+            CGPoint,
+            ctypes.c_uint32,
+        )
+        MAC_CG.CGEventCreateMouseEvent.restype = ctypes.c_void_p
+
+        MAC_CG.CGEventSetIntegerValueField.argtypes = (
+            ctypes.c_void_p,
+            ctypes.c_uint32,
+            ctypes.c_int64,
+        )
+        MAC_CG.CGEventSetIntegerValueField.restype = None
+
+        MAC_CG.CGEventCreateScrollWheelEvent.argtypes = (
+            ctypes.c_void_p,
+            ctypes.c_uint32,
+            ctypes.c_uint32,
+            ctypes.c_int32,
+        )
+        MAC_CG.CGEventCreateScrollWheelEvent.restype = ctypes.c_void_p
+
+        MAC_CG.CGEventPost.argtypes = (ctypes.c_uint32, ctypes.c_void_p)
+        MAC_CG.CGEventPost.restype = None
+
+        MAC_CG.CGEventSourceKeyState.argtypes = (ctypes.c_int32, ctypes.c_uint16)
+        MAC_CG.CGEventSourceKeyState.restype = ctypes.c_bool
+
+        HAS_MAC_CG = True
+    except Exception:
+        HAS_MAC_CG = False
+
+    # macOS ANSI virtual keycodes
+    MAC_KEY_CODES = {
+        "A": 0x00,
+        "S": 0x01,
+        "D": 0x02,
+        "F": 0x03,
+        "Q": 0x0C,
+        "W": 0x0D,
+        "E": 0x0E,
+        "R": 0x0F,
+        "TAB": 0x30,
+        "SPACE": 0x31,
+        "ESC": 0x35,
+        "LSHIFT": 0x38,
+        "LCTRL": 0x3B,
+        "F5": 0x60,
+        "F9": 0x65,
+    }
+
+    KCG_HID_EVENT_TAP = 0
+    KCG_EVENT_LEFT_MOUSE_DOWN = 1
+    KCG_EVENT_LEFT_MOUSE_UP = 2
+    KCG_EVENT_RIGHT_MOUSE_DOWN = 3
+    KCG_EVENT_RIGHT_MOUSE_UP = 4
+    KCG_EVENT_MOUSE_MOVED = 5
+    KCG_EVENT_LEFT_MOUSE_DRAGGED = 6
+    KCG_EVENT_RIGHT_MOUSE_DRAGGED = 7
+    KCG_MOUSE_BUTTON_LEFT = 0
+    KCG_MOUSE_BUTTON_RIGHT = 1
+    KCG_MOUSE_EVENT_DELTA_X = 4
+    KCG_MOUSE_EVENT_DELTA_Y = 5
+    KCG_SCROLL_EVENT_UNIT_LINE = 1
+    KCG_EVENT_FLAG_SHIFT = 0x00020000
+    KCG_EVENT_FLAG_CONTROL = 0x00040000
+
+
+def is_macos_accessibility_trusted() -> bool:
+    if not IS_MACOS or not HAS_MAC_CG or MAC_AX is None:
+        return True
+    try:
+        return bool(MAC_AX.AXIsProcessTrusted())
+    except Exception:
+        return False
+
+
 def check_capabilities() -> dict:
     vigem_ready = False
     vigem_error = None
+    kbm_ready = False
+    accessibility_trusted = True
 
-    if not IS_WINDOWS:
-        vigem_error = "Virtual Xbox 360 driver requires Windows."
-    elif not HAS_VGAMEPAD:
-        vigem_error = "Python package vgamepad is not installed (run: pip install vgamepad)."
+    if IS_WINDOWS:
+        kbm_ready = True
+        if not HAS_VGAMEPAD:
+            vigem_error = "Python package vgamepad is not installed (run: pip install vgamepad)."
+        else:
+            try:
+                probe = vg.VX360Gamepad()
+                del probe
+                vigem_ready = True
+            except Exception as exc:
+                vigem_error = str(exc) or "ViGEmBus driver is not installed."
+    elif IS_MACOS:
+        kbm_ready = HAS_MAC_CG
+        accessibility_trusted = is_macos_accessibility_trusted()
+        if not HAS_MAC_CG:
+            vigem_error = "macOS CoreGraphics framework could not be loaded."
+        else:
+            vigem_error = "Virtual Xbox 360 driver requires Windows (ViGEmBus). Use Key + Mouse on macOS."
     else:
-        try:
-            probe = vg.VX360Gamepad()
-            del probe
-            vigem_ready = True
-        except Exception as exc:
-            vigem_error = str(exc) or "ViGEmBus driver is not installed."
+        vigem_error = "OS Input Bridge currently supports Windows (Xbox 360 + Key/Mouse) and macOS (Key/Mouse)."
 
     return {
         "python": True,
         "platform": sys.platform,
         "vgamepadInstalled": HAS_VGAMEPAD,
         "vigemReady": vigem_ready,
-        "kbmReady": IS_WINDOWS,
+        "kbmReady": kbm_ready,
+        "accessibilityTrusted": accessibility_trusted,
         "error": vigem_error,
     }
 
 
 # ---------------------------------------------------------------------------
-# Virtual Xbox 360 Controller Backend (ViGEmBus via vgamepad)
+# Virtual Xbox 360 Controller Backend (Windows ViGEmBus via vgamepad)
 # ---------------------------------------------------------------------------
 class XboxBackend:
     def __init__(self) -> None:
+        if not IS_WINDOWS:
+            raise RuntimeError("Virtual Xbox 360 controller mode requires Windows (ViGEmBus).")
         if not HAS_VGAMEPAD or vg is None:
             raise RuntimeError("vgamepad is not installed")
         self.pads: dict[str, object] = {}
@@ -201,7 +348,7 @@ class XboxBackend:
 
 
 # ---------------------------------------------------------------------------
-# Native Windows Keyboard & Mouse Backend (Win32 SendInput + Hardware Scan Codes)
+# Native Windows Keyboard & Mouse Primitives (Win32 SendInput + Scan Codes)
 # ---------------------------------------------------------------------------
 if IS_WINDOWS:
     ULONG_PTR = ctypes.c_uint64 if ctypes.sizeof(ctypes.c_void_p) == 8 else ctypes.c_uint32
@@ -281,10 +428,10 @@ if IS_WINDOWS:
     }
 
 
-class KeyboardMouseBackend:
+class BaseKeyboardMouseBackend:
+    """Shared controller-to-keyboard/mouse state machine for Windows and macOS."""
+
     def __init__(self) -> None:
-        if not IS_WINDOWS:
-            raise RuntimeError("Keyboard & Mouse SendInput bridge requires Windows")
         self.lock = threading.Lock()
         self.held_keys: set[str] = set()
         self.held_mouse: set[str] = set()
@@ -318,67 +465,39 @@ class KeyboardMouseBackend:
         self._thread = threading.Thread(target=self._mouse_loop, daemon=True)
         self._thread.start()
 
+    def _emit_key(self, code_name: str, pressed: bool) -> None:
+        raise NotImplementedError
+
+    def _emit_mouse_btn(self, which: str, pressed: bool) -> None:
+        raise NotImplementedError
+
+    def _emit_mouse_move(self, dx: int, dy: int) -> None:
+        raise NotImplementedError
+
+    def _emit_wheel(self, delta: int) -> None:
+        raise NotImplementedError
+
     def _send_key(self, code_name: str, pressed: bool) -> None:
-        scan = SCAN_CODES.get(code_name)
-        if scan is None:
-            return
         if pressed and code_name in self.held_keys:
             return
         if not pressed and code_name not in self.held_keys:
             return
-
-        flags = KEYEVENTF_SCANCODE | (0 if pressed else KEYEVENTF_KEYUP)
-        inp = INPUT(
-            type=INPUT_KEYBOARD,
-            ki=KEYBDINPUT(wVk=0, wScan=scan, dwFlags=flags, time=0, dwExtraInfo=0),
-        )
-        USER32.SendInput(1, ctypes.byref(inp), ctypes.sizeof(INPUT))
         if pressed:
             self.held_keys.add(code_name)
         else:
             self.held_keys.discard(code_name)
+        self._emit_key(code_name, pressed)
 
     def _send_mouse_btn(self, which: str, pressed: bool) -> None:
         if pressed and which in self.held_mouse:
             return
         if not pressed and which not in self.held_mouse:
             return
-        if which == "LEFT":
-            flag = MOUSEEVENTF_LEFTDOWN if pressed else MOUSEEVENTF_LEFTUP
-        else:
-            flag = MOUSEEVENTF_RIGHTDOWN if pressed else MOUSEEVENTF_RIGHTUP
-        inp = INPUT(
-            type=INPUT_MOUSE,
-            mi=MOUSEINPUT(dx=0, dy=0, mouseData=0, dwFlags=flag, time=0, dwExtraInfo=0),
-        )
-        USER32.SendInput(1, ctypes.byref(inp), ctypes.sizeof(INPUT))
         if pressed:
             self.held_mouse.add(which)
         else:
             self.held_mouse.discard(which)
-
-    def _send_mouse_move(self, dx: int, dy: int) -> None:
-        if dx == 0 and dy == 0:
-            return
-        inp = INPUT(
-            type=INPUT_MOUSE,
-            mi=MOUSEINPUT(dx=dx, dy=dy, mouseData=0, dwFlags=MOUSEEVENTF_MOVE, time=0, dwExtraInfo=0),
-        )
-        USER32.SendInput(1, ctypes.byref(inp), ctypes.sizeof(INPUT))
-
-    def _send_wheel(self, delta: int) -> None:
-        inp = INPUT(
-            type=INPUT_MOUSE,
-            mi=MOUSEINPUT(
-                dx=0,
-                dy=0,
-                mouseData=ctypes.c_uint32(delta).value,
-                dwFlags=MOUSEEVENTF_WHEEL,
-                time=0,
-                dwExtraInfo=0,
-            ),
-        )
-        USER32.SendInput(1, ctypes.byref(inp), ctypes.sizeof(INPUT))
+        self._emit_mouse_btn(which, pressed)
 
     def _mouse_loop(self) -> None:
         while self._running:
@@ -391,7 +510,8 @@ class KeyboardMouseBackend:
                 gain = 18.0 * (mag ** 1.35)
                 dx = int(round((rx / mag) * gain))
                 dy = int(round((ry / mag) * gain))
-                self._send_mouse_move(dx, dy)
+                if dx != 0 or dy != 0:
+                    self._emit_mouse_move(dx, dy)
 
     def _touch_slot(self, slot: str) -> None:
         if slot not in self.active_slots:
@@ -409,10 +529,10 @@ class KeyboardMouseBackend:
                 self._send_mouse_btn("RIGHT", pressed)
                 return
             if key in ("L1", "DPAD_LEFT") and pressed:
-                self._send_wheel(120)
+                self._emit_wheel(120)
                 return
             if key in ("R1", "DPAD_RIGHT") and pressed:
-                self._send_wheel(-120)
+                self._emit_wheel(-120)
                 return
             mapped = self.btn_to_key.get(key)
             if mapped:
@@ -454,7 +574,8 @@ class KeyboardMouseBackend:
                     dx = int(round((cx - self.last_touch[0]) * 260))
                     dy = int(round((cy - self.last_touch[1]) * 180))
                     self.last_touch = (cx, cy)
-                    self._send_mouse_move(dx, dy)
+                    if dx != 0 or dy != 0:
+                        self._emit_mouse_move(dx, dy)
 
             elif key == "R2":
                 active = cx > 0.25
@@ -493,6 +614,158 @@ class KeyboardMouseBackend:
         self._release_all()
 
 
+class WindowsKeyboardMouseBackend(BaseKeyboardMouseBackend):
+    def __init__(self) -> None:
+        if not IS_WINDOWS:
+            raise RuntimeError("Windows SendInput bridge requires Windows")
+        super().__init__()
+
+    def _emit_key(self, code_name: str, pressed: bool) -> None:
+        scan = SCAN_CODES.get(code_name)
+        if scan is None:
+            return
+        flags = KEYEVENTF_SCANCODE | (0 if pressed else KEYEVENTF_KEYUP)
+        inp = INPUT(
+            type=INPUT_KEYBOARD,
+            ki=KEYBDINPUT(wVk=0, wScan=scan, dwFlags=flags, time=0, dwExtraInfo=0),
+        )
+        USER32.SendInput(1, ctypes.byref(inp), ctypes.sizeof(INPUT))
+
+    def _emit_mouse_btn(self, which: str, pressed: bool) -> None:
+        if which == "LEFT":
+            flag = MOUSEEVENTF_LEFTDOWN if pressed else MOUSEEVENTF_LEFTUP
+        else:
+            flag = MOUSEEVENTF_RIGHTDOWN if pressed else MOUSEEVENTF_RIGHTUP
+        inp = INPUT(
+            type=INPUT_MOUSE,
+            mi=MOUSEINPUT(dx=0, dy=0, mouseData=0, dwFlags=flag, time=0, dwExtraInfo=0),
+        )
+        USER32.SendInput(1, ctypes.byref(inp), ctypes.sizeof(INPUT))
+
+    def _emit_mouse_move(self, dx: int, dy: int) -> None:
+        inp = INPUT(
+            type=INPUT_MOUSE,
+            mi=MOUSEINPUT(dx=dx, dy=dy, mouseData=0, dwFlags=MOUSEEVENTF_MOVE, time=0, dwExtraInfo=0),
+        )
+        USER32.SendInput(1, ctypes.byref(inp), ctypes.sizeof(INPUT))
+
+    def _emit_wheel(self, delta: int) -> None:
+        inp = INPUT(
+            type=INPUT_MOUSE,
+            mi=MOUSEINPUT(
+                dx=0,
+                dy=0,
+                mouseData=ctypes.c_uint32(delta).value,
+                dwFlags=MOUSEEVENTF_WHEEL,
+                time=0,
+                dwExtraInfo=0,
+            ),
+        )
+        USER32.SendInput(1, ctypes.byref(inp), ctypes.sizeof(INPUT))
+
+
+class MacKeyboardMouseBackend(BaseKeyboardMouseBackend):
+    def __init__(self) -> None:
+        if not IS_MACOS or not HAS_MAC_CG or MAC_CG is None or MAC_CF is None:
+            raise RuntimeError("macOS CoreGraphics input bridge is unavailable")
+        super().__init__()
+
+    def _current_flags(self) -> int:
+        flags = 0
+        if "LSHIFT" in self.held_keys:
+            flags |= KCG_EVENT_FLAG_SHIFT
+        if "LCTRL" in self.held_keys:
+            flags |= KCG_EVENT_FLAG_CONTROL
+        return flags
+
+    def _cursor_location(self):
+        ev = MAC_CG.CGEventCreate(None)
+        if not ev:
+            return CGPoint(0.0, 0.0)
+        try:
+            return MAC_CG.CGEventGetLocation(ev)
+        finally:
+            MAC_CF.CFRelease(ev)
+
+    def _emit_key(self, code_name: str, pressed: bool) -> None:
+        keycode = MAC_KEY_CODES.get(code_name)
+        if keycode is None:
+            return
+        ev = MAC_CG.CGEventCreateKeyboardEvent(None, keycode, bool(pressed))
+        if not ev:
+            return
+        try:
+            MAC_CG.CGEventSetFlags(ev, self._current_flags())
+            MAC_CG.CGEventPost(KCG_HID_EVENT_TAP, ev)
+        finally:
+            MAC_CF.CFRelease(ev)
+
+    def _emit_mouse_btn(self, which: str, pressed: bool) -> None:
+        pos = self._cursor_location()
+        if which == "LEFT":
+            ev_type = KCG_EVENT_LEFT_MOUSE_DOWN if pressed else KCG_EVENT_LEFT_MOUSE_UP
+            btn = KCG_MOUSE_BUTTON_LEFT
+        else:
+            ev_type = KCG_EVENT_RIGHT_MOUSE_DOWN if pressed else KCG_EVENT_RIGHT_MOUSE_UP
+            btn = KCG_MOUSE_BUTTON_RIGHT
+        ev = MAC_CG.CGEventCreateMouseEvent(None, ev_type, pos, btn)
+        if not ev:
+            return
+        try:
+            MAC_CG.CGEventPost(KCG_HID_EVENT_TAP, ev)
+        finally:
+            MAC_CF.CFRelease(ev)
+
+    def _emit_mouse_move(self, dx: int, dy: int) -> None:
+        pos = self._cursor_location()
+        bounds = MAC_CG.CGDisplayBounds(MAC_CG.CGMainDisplayID())
+        max_x = max(1.0, bounds.origin.x + bounds.size.x - 1.0)
+        max_y = max(1.0, bounds.origin.y + bounds.size.y - 1.0)
+        next_x = max(bounds.origin.x, min(max_x, pos.x + float(dx)))
+        next_y = max(bounds.origin.y, min(max_y, pos.y + float(dy)))
+        target = CGPoint(next_x, next_y)
+
+        if "LEFT" in self.held_mouse:
+            ev_type = KCG_EVENT_LEFT_MOUSE_DRAGGED
+            btn = KCG_MOUSE_BUTTON_LEFT
+        elif "RIGHT" in self.held_mouse:
+            ev_type = KCG_EVENT_RIGHT_MOUSE_DRAGGED
+            btn = KCG_MOUSE_BUTTON_RIGHT
+        else:
+            ev_type = KCG_EVENT_MOUSE_MOVED
+            btn = KCG_MOUSE_BUTTON_LEFT
+
+        ev = MAC_CG.CGEventCreateMouseEvent(None, ev_type, target, btn)
+        if not ev:
+            return
+        try:
+            MAC_CG.CGEventSetIntegerValueField(ev, KCG_MOUSE_EVENT_DELTA_X, int(dx))
+            MAC_CG.CGEventSetIntegerValueField(ev, KCG_MOUSE_EVENT_DELTA_Y, int(dy))
+            MAC_CG.CGEventPost(KCG_HID_EVENT_TAP, ev)
+        finally:
+            MAC_CF.CFRelease(ev)
+
+    def _emit_wheel(self, delta: int) -> None:
+        lines = 1 if delta > 0 else -1
+        ev = MAC_CG.CGEventCreateScrollWheelEvent(
+            None, KCG_SCROLL_EVENT_UNIT_LINE, 1, lines
+        )
+        if not ev:
+            return
+        try:
+            MAC_CG.CGEventPost(KCG_HID_EVENT_TAP, ev)
+        finally:
+            MAC_CF.CFRelease(ev)
+
+
+def create_kbm_backend() -> BaseKeyboardMouseBackend:
+    if IS_WINDOWS:
+        return WindowsKeyboardMouseBackend()
+    if IS_MACOS:
+        return MacKeyboardMouseBackend()
+    raise RuntimeError("Keyboard & Mouse bridge requires Windows or macOS")
+
+
 def main() -> int:
     if "--check" in sys.argv:
         emit_event(check_capabilities())
@@ -508,7 +781,7 @@ def main() -> int:
         if mode == "xbox":
             backend = XboxBackend()
         elif mode == "kbm":
-            backend = KeyboardMouseBackend()
+            backend = create_kbm_backend()
         else:
             raise ValueError(f"Unsupported bridge mode: {mode}")
     except Exception as exc:
@@ -520,14 +793,14 @@ def main() -> int:
     paused_state = {"paused": False}
     stop_hotkey = threading.Event()
 
-    # Global Windows emergency pause hotkey (F9): immediately releases all held
+    # Global emergency pause hotkey (F9): immediately releases all held
     # keys/buttons/sticks and pauses forwarding so the user can return to the Host.
     if IS_WINDOWS:
         VK_F9 = 0x78
         USER32.GetAsyncKeyState.argtypes = (ctypes.c_int,)
         USER32.GetAsyncKeyState.restype = ctypes.c_short
 
-        def _hotkey_loop() -> None:
+        def _win_hotkey_loop() -> None:
             was_down = False
             while not stop_hotkey.is_set():
                 time.sleep(0.05)
@@ -539,7 +812,23 @@ def main() -> int:
                     emit_event({"type": "paused", "paused": paused_state["paused"]})
                 was_down = is_down
 
-        threading.Thread(target=_hotkey_loop, daemon=True).start()
+        threading.Thread(target=_win_hotkey_loop, daemon=True).start()
+    elif IS_MACOS and HAS_MAC_CG and MAC_CG is not None:
+        MAC_F9 = MAC_KEY_CODES["F9"]
+
+        def _mac_hotkey_loop() -> None:
+            was_down = False
+            while not stop_hotkey.is_set():
+                time.sleep(0.05)
+                is_down = bool(MAC_CG.CGEventSourceKeyState(0, MAC_F9))
+                if is_down and not was_down:
+                    paused_state["paused"] = not paused_state["paused"]
+                    if paused_state["paused"]:
+                        backend.handle_reset("P1")
+                    emit_event({"type": "paused", "paused": paused_state["paused"]})
+                was_down = is_down
+
+        threading.Thread(target=_mac_hotkey_loop, daemon=True).start()
 
     try:
         for raw_line in sys.stdin:

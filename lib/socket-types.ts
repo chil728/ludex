@@ -76,9 +76,11 @@ export type BridgeMode = "off" | "xbox" | "kbm";
 
 export interface BridgeCapabilities {
   python: boolean;
+  platform?: string;
   vgamepadInstalled: boolean;
   vigemReady: boolean;
   kbmReady: boolean;
+  accessibilityTrusted?: boolean;
   error: string | null;
 }
 

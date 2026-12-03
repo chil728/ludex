@@ -2,6 +2,7 @@ node_modules/
 .next/
 out/
 certs/
+profiles/
 dist/
 .env
 .env*.local
