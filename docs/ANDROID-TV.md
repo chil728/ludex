@@ -40,6 +40,18 @@ npm run dev
 | Select／Share | 主畫面 |
 | Start／Options | 播放或暫停 |
 
+## 在模擬器驗證遊戲手柄
+
+配對連線後，**Input → Android TV** 顯示 TV 送出的 Remote v2 `Configure` 能力遮罩。遮罩含 `0x100` 時，面板會顯示電視宣告了手柄能力。這個面板目前以遙控模式送出導航按鍵。
+
+若顯示 **Gamepad input unavailable**，可用 Windows 的 **Xbox 360** 輸出與 scrcpy 的 UHID 模式驗證遊戲。確認 ViGEmBus 和 Python `vgamepad` 可用，在 Workbench 選 **Xbox 360**，用手機連入房間並操作一次以建立虛擬手柄。再執行下列命令，把 `emulator-5554` 換成 `adb devices` 列出的模擬器序號。
+
+```powershell
+scrcpy -s emulator-5554 --gamepad=uhid
+```
+
+先在 TV 端手柄測試器確認右搖桿可從回中移到滿幅，並讀到中間值。接著在《PewPew Live》同時以左搖桿移動、右搖桿朝另一方向射擊。最後用含類比扳機的 Ludex 配置，測試 L2／R2 半按、全按和放手歸零。
+
 ## 最後測試案例與預期結果
 
 自動測試使用替身客戶端，無需安裝盒子上的服務。

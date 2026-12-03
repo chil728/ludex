@@ -3,7 +3,7 @@
   "name": "Minecraft Deck",
   "description": "Full Xbox 360 layout for Minecraft Java with Controllable mod",
   "createdAt": "2026-12-01T13:13:26.350Z",
-  "updatedAt": "2026-12-02T06:05:31.858Z",
+  "updatedAt": "2026-12-02T11:52:56.068Z",
   "deviceId": "iphone-14-pro",
   "device": {
     "id": "iphone-14-pro",
@@ -25,7 +25,7 @@
   "accentColor": "#D63F26",
   "gridSnap": true,
   "safeAreaVisible": true,
-  "roomCode": "MJ9W",
+  "roomCode": "XGQJ",
   "widgets": [
     {
       "id": "w_mc_l2_use",

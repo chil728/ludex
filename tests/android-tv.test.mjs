@@ -70,6 +70,7 @@ from pathlib import Path
 class InvalidAuth(Exception):
     pass
 class AndroidTVRemote:
+    offered_features = 0x263
     def __init__(self, _name, _cert, key, _host, *, enable_ime):
         assert not enable_ime
         self.output = Path(key).with_name("events")
@@ -91,6 +92,16 @@ class AndroidTVRemote:
             events.write(f"{key} {direction}\\n")
     def disconnect(self):
         pass
+`);
+  await writeFile(path.join(directory, "sitecustomize.py"), `
+import sys
+from types import ModuleType
+from androidtvremote2 import AndroidTVRemote, InvalidAuth
+
+client = ModuleType("android_tv_remote")
+client.FeatureReportingRemote = AndroidTVRemote
+client.InvalidAuth = InvalidAuth
+sys.modules[client.__name__] = client
 `);
   const entry = new URL("../server/bridge.mjs", import.meta.url);
   await exec(process.execPath, ["--input-type=module", "--eval", `
@@ -114,6 +125,7 @@ class AndroidTVRemote:
       await waitForState("needs_code");
       assert.equal(bridge.submitTvCode(room, "ABCDEF"), true);
       await waitForState("connected");
+      assert.equal(bridge.getStatus().androidTv.offeredFeatures, 0x263);
       bridge.handleBtn("OTHER", "P1", "B", true);
       bridge.handleBtn(room, "P1", "DPAD_LEFT", true);
       bridge.handleReset(room, "P1");

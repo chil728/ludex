@@ -17,6 +17,7 @@ import type { BridgeMode, BridgeStatus } from "@/lib/socket-types";
 import { cn } from "@/lib/utils";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+const TV_GAMEPAD_FEATURE = 0x100;
 const TV_STATUS = {
   connecting: "Connecting to the TV",
   needs_code: "Enter the code shown on the TV",
@@ -124,6 +125,7 @@ export function BridgeControl({ roomCode }: BridgeControlProps) {
 
   const activeMode: BridgeMode = status?.mode ?? "off";
   const tv = status?.room === cleanRoom ? status.androidTv : null;
+  const offeredFeatures = tv?.offeredFeatures;
   const showTv = tvSelected || activeMode === "androidtv";
   const isActive = activeMode === "androidtv" ? tv?.state === "connected" :
     activeMode !== "off" && Boolean(status?.running);
@@ -305,7 +307,17 @@ export function BridgeControl({ roomCode }: BridgeControlProps) {
                     Run <code className="break-words">python -m pip install -r server/requirements-android-tv.txt</code>, then re-check dependencies.
                   </p>
                 )}
-                {tv && <p role="status" className="text-xs text-muted-foreground">{TV_STATUS[tv.state]}</p>}
+                {tv && (
+                  <div role="status" className="space-y-1 text-xs text-muted-foreground">
+                    <p>{TV_STATUS[tv.state]}</p>
+                    {typeof offeredFeatures === "number" && (
+                      <p className="flex flex-wrap justify-between gap-x-2">
+                        <span>{offeredFeatures & TV_GAMEPAD_FEATURE ? "TV advertises gamepad input" : "Gamepad input unavailable"}</span>
+                        <code className="font-mono tabular-nums">Configure 0x{offeredFeatures.toString(16).toUpperCase()}</code>
+                      </p>
+                    )}
+                  </div>
+                )}
                 {activeMode === "androidtv" && status?.room !== cleanRoom && (
                   <p className="text-xs text-muted-foreground">The TV input is assigned to room {status?.room}.</p>
                 )}

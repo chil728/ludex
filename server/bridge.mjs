@@ -211,7 +211,7 @@ export class OsBridgeManager {
     this.room = cleanRoom;
     this.lastError = null;
     this.activeSlots = [];
-    this.androidTv = isTelevision ? { host, state: "connecting", message: null } : null;
+    this.androidTv = isTelevision ? { host, state: "connecting", message: null, offeredFeatures: null } : null;
 
     const rl = readline.createInterface({ input: proc.stdout });
     proc.stdin.on("error", () => {});
@@ -252,6 +252,7 @@ export class OsBridgeManager {
         } else if (msg.type === "tv:status" && this.androidTv) {
           this.androidTv.state = msg.state;
           this.androidTv.message = msg.message ?? null;
+          this.androidTv.offeredFeatures = msg.offeredFeatures ?? null;
         } else if (msg.type === "slots" && Array.isArray(msg.slots)) {
           this.activeSlots = msg.slots.map(String);
         } else if (msg.type === "haptic" && Array.isArray(msg.pattern) && this.onHaptic) {

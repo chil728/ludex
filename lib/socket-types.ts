@@ -94,5 +94,6 @@ export interface BridgeStatus {
     host: string;
     state: "connecting" | "needs_code" | "pairing" | "connected" | "reconnecting" | "error";
     message: string | null;
+    offeredFeatures: number | null;
   } | null;
 }

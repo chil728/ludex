@@ -87,7 +87,12 @@ class TelevisionSession:
 
     def set_state(self, state, message=None):
         self.state = state
-        self.report({"type": "tv:status", "state": state, "message": message})
+        self.report({
+            "type": "tv:status",
+            "state": state,
+            "message": message,
+            "offeredFeatures": self.remote.offered_features if state == "connected" else None,
+        })
 
     def on_availability(self, available):
         if self.state not in ("connected", "reconnecting"):
@@ -161,10 +166,10 @@ class TelevisionSession:
 
 
 async def run(host, credentials):
-    from androidtvremote2 import AndroidTVRemote, InvalidAuth
+    from android_tv_remote import FeatureReportingRemote, InvalidAuth
 
     credentials.mkdir(mode=0o700, parents=True, exist_ok=True)
-    remote = AndroidTVRemote(
+    remote = FeatureReportingRemote(
         "Ludex", str(credentials / "cert.pem"), str(credentials / "key.pem"), host,
         enable_ime=False,
     )

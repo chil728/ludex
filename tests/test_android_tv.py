@@ -1,6 +1,9 @@
+from concurrent.futures import Future
+from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import Mock, patch
 
 from server.android_tv_worker import RemoteInputs, TelevisionSession
 
@@ -12,6 +15,7 @@ class InvalidCode(Exception):
 class FakeRemote:
     def __init__(self, credentials_exist=False):
         self.credentials_exist = credentials_exist
+        self.offered_features = 0x263
         self.calls = []
 
     def add_is_available_updated_callback(self, callback):
@@ -72,6 +76,37 @@ class RemoteInputTests(unittest.TestCase):
         self.assertEqual(self.remote.calls[-1], ("DPAD_UP", "END_LONG"))
 
 
+@unittest.skipUnless(find_spec("androidtvremote2"), "Android TV dependencies are unavailable")
+class RemoteConfigureTests(unittest.TestCase):
+    def test_reads_offered_mask_without_requesting_gamepad(self):
+        from server.android_tv_remote import FeatureReportingProtocol, RemoteMessage
+
+        for features in (0x263, 0x363):
+            with self.subTest(features=features), patch.object(FeatureReportingProtocol, "_reset_idle_disconnect_task"):
+                protocol = FeatureReportingProtocol(
+                    Future(),
+                    Future(),
+                    Mock(),
+                    Mock(),
+                    Mock(),
+                    None,
+                    enable_ime=False,
+                    enable_voice=False,
+                )
+                transport = Mock()
+                transport.is_closing.return_value = False
+                protocol.connection_made(transport)
+                configure = RemoteMessage()
+                configure.remote_configure.code1 = features
+                payload = configure.SerializeToString()
+                protocol.data_received(bytes([len(payload)]) + payload)
+
+                self.assertEqual(protocol.offered_features, features)
+                reply = b"".join(call.args[0] for call in transport.write.call_args_list)
+                self.assertEqual(reply[0], len(reply) - 1)
+                self.assertEqual(RemoteMessage.FromString(reply[1:]).remote_configure.code1, 0x263)
+
+
 class TelevisionSessionTests(unittest.IsolatedAsyncioTestCase):
     async def test_wrong_code_can_be_retried_and_pairing_is_reused(self):
         with TemporaryDirectory() as directory:
@@ -87,6 +122,7 @@ class TelevisionSessionTests(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(paired.exists())
             await session.pair("ABCDEF")
             self.assertEqual(session.state, "connected")
+            self.assertEqual(reports[-1]["offeredFeatures"], 0x263)
             self.assertTrue(paired.exists())
             await session.close()
 
@@ -101,12 +137,16 @@ class TelevisionSessionTests(unittest.IsolatedAsyncioTestCase):
             paired = Path(directory) / "paired"
             paired.touch()
             remote = FakeRemote(credentials_exist=True)
-            session = TelevisionSession(remote, paired, InvalidCode, lambda _msg: None)
+            reports = []
+            session = TelevisionSession(remote, paired, InvalidCode, reports.append)
             await session.start()
             await session.handle({"type": "btn", "slot": "P1", "id": "DPAD_UP", "pressed": True})
             remote.available(False)
+            self.assertIsNone(reports[-1]["offeredFeatures"])
             await session.handle({"type": "btn", "slot": "P1", "id": "START", "pressed": True})
+            remote.offered_features = 0x363
             remote.available(True)
+            self.assertEqual(reports[-1]["offeredFeatures"], 0x363)
             self.assertNotIn(("MEDIA_PLAY_PAUSE", "SHORT"), remote.calls)
             await session.handle({"type": "btn", "slot": "P1", "id": "DPAD_UP", "pressed": True})
             await session.close()
